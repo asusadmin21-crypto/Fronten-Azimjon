@@ -4,7 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="bb331534-7f55-4183-9873-1c5511065f73" name="Changes" comment="" />
+    <list default="true" id="bb331534-7f55-4183-9873-1c5511065f73" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -13,6 +15,18 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
+  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
+  "lastFilter": {
+    "state": "OPEN",
+    "assignee": "asusadmin21-crypto"
+  }
+}]]></component>
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/asusadmin21-crypto/Fronten-Azimjon.git",
+    "accountId": "5b3c01cc-b16e-4a5b-a496-ed2f736349fe"
+  }
+}]]></component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
       <entry key="MS100" value="1.0089921717162476" />
@@ -180,7 +194,7 @@
       <updated>1797049415407</updated>
       <workItem from="1797049416410" duration="515000" />
       <workItem from="1797049948892" duration="338000" />
-      <workItem from="1797050701436" duration="1619000" />
+      <workItem from="1797050701436" duration="2406000" />
     </task>
     <servers />
   </component>
