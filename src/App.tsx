@@ -11,6 +11,10 @@ import {
   LogIn,
   LogOut,
   AlertTriangle,
+  ArrowRight,
+  Sparkles,
+  Terminal,
+  Cpu,
 } from 'lucide-react';
 import { CurriculumSection } from './components/CurriculumSection';
 import { SimulationsSection } from './components/SimulationsSection';
@@ -46,6 +50,109 @@ function readJson<T>(key: string, fallback: T): T {
   }
 }
 
+const COSMIC_PIXELS = [
+  { top: '7%', left: '6%', size: 8, color: 'bg-indigo-500/45', dur: '6.5s', delay: '0s' },
+  { top: '14%', left: '22%', size: 6, color: 'bg-purple-500/40', dur: '8s', delay: '1s' },
+  { top: '9%', left: '46%', size: 10, color: 'bg-sky-400/35', dur: '7.2s', delay: '0.4s' },
+  { top: '18%', left: '78%', size: 8, color: 'bg-emerald-400/35', dur: '9s', delay: '1.5s' },
+  { top: '11%', left: '91%', size: 7, color: 'bg-fuchsia-500/40', dur: '6.8s', delay: '0.8s' },
+  { top: '28%', left: '12%', size: 10, color: 'bg-sky-500/35', dur: '8.5s', delay: '0.2s' },
+  { top: '34%', left: '37%', size: 6, color: 'bg-indigo-400/40', dur: '7.4s', delay: '1.2s' },
+  { top: '25%', left: '64%', size: 9, color: 'bg-purple-400/35', dur: '6.9s', delay: '2s' },
+  { top: '39%', left: '86%', size: 8, color: 'bg-indigo-500/40', dur: '8.2s', delay: '0.5s' },
+  { top: '48%', left: '5%', size: 7, color: 'bg-emerald-400/35', dur: '7.6s', delay: '1.7s' },
+  { top: '54%', left: '29%', size: 9, color: 'bg-fuchsia-500/30', dur: '9.1s', delay: '0.3s' },
+  { top: '51%', left: '73%', size: 7, color: 'bg-sky-400/40', dur: '6.7s', delay: '1.1s' },
+  { top: '66%', left: '16%', size: 8, color: 'bg-purple-500/35', dur: '8.4s', delay: '0.9s' },
+  { top: '71%', left: '53%', size: 6, color: 'bg-indigo-400/35', dur: '7.1s', delay: '1.4s' },
+  { top: '64%', left: '93%', size: 9, color: 'bg-emerald-400/35', dur: '8.8s', delay: '0.6s' },
+  { top: '82%', left: '9%', size: 8, color: 'bg-sky-500/35', dur: '7.8s', delay: '1.9s' },
+  { top: '86%', left: '41%', size: 7, color: 'bg-purple-400/40', dur: '6.6s', delay: '0.7s' },
+  { top: '79%', left: '81%', size: 10, color: 'bg-indigo-500/35', dur: '9.3s', delay: '1.3s' },
+];
+
+const HERO_EXTRA: Record<
+  Language,
+  {
+    badge: string;
+    aiCta: string;
+    cardRole: string;
+    cardStatus: string;
+    cardTitle: string;
+    cardSub: string;
+  }
+> = {
+  uz: {
+    badge: 'LOYIHALAR VA O‘RGANISH UCHUN TAYYOR',
+    aiCta: 'AI Ustoz bilan o‘rganish',
+    cardRole: 'FRONTEND MUHANDISLIK MUHITI',
+    cardStatus: 'Jonli sinxronizatsiya',
+    cardTitle: 'Azimjon • Veb-muhandis',
+    cardSub: 'HTML5 • CSS3 • JavaScript • React • TypeScript • AI',
+  },
+  ru: {
+    badge: 'ГОТОВО ДЛЯ ПРОЕКТОВ И ОБУЧЕНИЯ',
+    aiCta: 'Изучать с AI-наставником',
+    cardRole: 'СРЕДА FRONTEND-РАЗРАБОТКИ',
+    cardStatus: 'Живая синхронизация',
+    cardTitle: 'Azimjon • Веб-инженер',
+    cardSub: 'HTML5 • CSS3 • JavaScript • React • TypeScript • AI',
+  },
+  en: {
+    badge: 'AVAILABLE FOR PROJECTS & MASTERY',
+    aiCta: 'Learn with AI Tutor',
+    cardRole: 'FRONTEND ENGINEERING WORKSPACE',
+    cardStatus: 'Live Cloud Sync',
+    cardTitle: 'Azimjon • Web Engineer',
+    cardSub: 'HTML5 • CSS3 • JavaScript • React • TypeScript • AI',
+  },
+};
+
+function CosmicBackdrop() {
+  return (
+    <div aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+      {/* Subtle cosmic nebula glows */}
+      <div className="absolute -top-32 -left-24 w-[460px] h-[460px] rounded-full bg-indigo-600/10 dark:bg-indigo-600/15 blur-3xl" />
+      <div className="absolute top-1/4 -right-24 w-[420px] h-[420px] rounded-full bg-purple-600/10 dark:bg-purple-600/15 blur-3xl" />
+      <div className="absolute bottom-0 left-1/3 w-[380px] h-[380px] rounded-full bg-sky-500/10 dark:bg-sky-500/10 blur-3xl" />
+
+      {/* Floating colored pixel squares */}
+      {COSMIC_PIXELS.map((px, idx) => (
+        <span
+          key={idx}
+          style={{
+            top: px.top,
+            left: px.left,
+            width: `${px.size}px`,
+            height: `${px.size}px`,
+            animationDuration: px.dur,
+            animationDelay: px.delay,
+          }}
+          className={`absolute rounded-[2px] ${px.color} animate-cosmic-float`}
+        />
+      ))}
+    </div>
+  );
+}
+
+function WireframeGlobeSvg() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 320 320"
+      className="pointer-events-none absolute -top-10 -left-10 w-72 h-72 sm:w-80 sm:h-80 text-indigo-500/20 dark:text-indigo-400/20 animate-cosmic-spin"
+    >
+      <circle cx="160" cy="160" r="130" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="4 4" />
+      <ellipse cx="160" cy="160" rx="130" ry="52" fill="none" stroke="currentColor" strokeWidth="1" />
+      <ellipse cx="160" cy="160" rx="130" ry="92" fill="none" stroke="currentColor" strokeWidth="1" />
+      <ellipse cx="160" cy="160" rx="52" ry="130" fill="none" stroke="currentColor" strokeWidth="1" />
+      <ellipse cx="160" cy="160" rx="92" ry="130" fill="none" stroke="currentColor" strokeWidth="1" />
+      <line x1="30" y1="160" x2="290" y2="160" stroke="currentColor" strokeWidth="1" />
+      <line x1="160" y1="30" x2="160" y2="290" stroke="currentColor" strokeWidth="1" />
+    </svg>
+  );
+}
+
 interface ErrorBoundaryState {
   hasError: boolean;
   message: string;
@@ -65,8 +172,8 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryS
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] dark:bg-[#0B1120] p-6">
-          <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 rounded-xl p-6 space-y-4 text-slate-900 dark:text-slate-100">
+        <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] dark:bg-[#07080f] p-6">
+          <div className="max-w-md w-full bg-white dark:bg-[#0d1021] border border-rose-200 dark:border-rose-800 rounded-2xl p-6 space-y-4 text-slate-900 dark:text-slate-100">
             <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-bold">
               <AlertTriangle className="w-5 h-5" />
               <span>Application Recovery</span>
@@ -77,7 +184,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryS
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-4 py-2 text-sm font-semibold rounded-lg bg-sky-600 text-white hover:bg-sky-700 cursor-pointer"
+              className="px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer"
             >
               Reload
             </button>
@@ -96,7 +203,8 @@ function FrontendCoreApp() {
   });
 
   const [dark, setDark] = useState<boolean>(() => {
-    return localStorage.getItem('fc_theme') === 'dark';
+    const saved = localStorage.getItem('fc_theme');
+    return saved ? saved === 'dark' : true;
   });
 
   const [deviceMode, setDeviceMode] = useState<DeviceMode>('desktop');
@@ -142,7 +250,6 @@ function FrontendCoreApp() {
     void refreshUpdates();
   }, [refreshUpdates]);
 
-  // Listen to Firebase Gmail auth state
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
@@ -161,10 +268,7 @@ function FrontendCoreApp() {
           cloudAnswers[att.questionId] = att.selectedIndex;
         });
 
-        setExamAnswers((prevLocal) => {
-          // Server attempts take precedence for locked integrity
-          return { ...prevLocal, ...cloudAnswers };
-        });
+        setExamAnswers((prevLocal) => ({ ...prevLocal, ...cloudAnswers }));
 
         setCompletedLessons((prevLocal) => {
           const merged = Array.from(new Set([...(userProf.completedLessons ?? []), ...prevLocal]));
@@ -191,7 +295,6 @@ function FrontendCoreApp() {
     return () => unsub();
   }, []);
 
-  // Active study timer: ticks while page is visible, syncs to Firestore periodically
   useEffect(() => {
     const interval = window.setInterval(() => {
       if (document.visibilityState !== 'visible') return;
@@ -242,7 +345,6 @@ function FrontendCoreApp() {
     localStorage.setItem('fc_exam_answers', JSON.stringify(examAnswers));
   }, [examAnswers]);
 
-  // Redirect away from Admin tab if not Admin
   useEffect(() => {
     if (activeSection === 'admin' && !isAdmin) {
       setActiveSection('curriculum');
@@ -250,6 +352,7 @@ function FrontendCoreApp() {
   }, [activeSection, isAdmin]);
 
   const t = UI_STRINGS[lang];
+  const heroEx = HERO_EXTRA[lang];
 
   const handleSignIn = async () => {
     setAuthBusy(true);
@@ -287,22 +390,18 @@ function FrontendCoreApp() {
     });
   };
 
-  const handleSolveLab = useCallback(
-    (labId: string) => {
-      setSolvedLabs((prev) => {
-        if (prev.includes(labId)) return prev;
-        const next = [...prev, labId];
-        if (userRef.current) {
-          void syncUserProgress(userRef.current.uid, { solvedLabs: next }).catch(() => {});
-        }
-        return next;
-      });
-    },
-    []
-  );
+  const handleSolveLab = useCallback((labId: string) => {
+    setSolvedLabs((prev) => {
+      if (prev.includes(labId)) return prev;
+      const next = [...prev, labId];
+      if (userRef.current) {
+        void syncUserProgress(userRef.current.uid, { solvedLabs: next }).catch(() => {});
+      }
+      return next;
+    });
+  }, []);
 
   const handleSelectExamAnswer = (questionId: string, optionIdx: number) => {
-    // Strict lock: once answered, never allow changing
     if (examAnswers[questionId] !== undefined) return;
     const question = EXAM_QUESTIONS.find((q) => q.id === questionId);
     if (!question) return;
@@ -342,7 +441,6 @@ function FrontendCoreApp() {
   const engineerXp =
     completedLessons.length * 100 + solvedLabs.length * 150 + correctExamCount * 50;
 
-  // Header nav strictly omits HTML/CSS/JS tab as requested
   const navItems: { id: AppSection; label: string }[] = [
     { id: 'curriculum', label: t.nav.curriculum },
     { id: 'simulations', label: t.nav.simulations },
@@ -360,34 +458,39 @@ function FrontendCoreApp() {
       : 'max-w-7xl';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#0B1120] text-slate-900 dark:text-slate-100">
-      {/* Strict 3-Zone Top Bar (Brand — Nav without HTML/CSS/JS — Auth/CTA) */}
-      <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-950/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <div className="relative min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#07080f] text-slate-900 dark:text-slate-100 selection:bg-indigo-500 selection:text-white">
+      <CosmicBackdrop />
+
+      {/* Cosmic Floating Pill Top Bar */}
+      <header className="sticky top-0 z-30 bg-white/80 dark:bg-[#07080f]/80 backdrop-blur-xl border-b border-slate-200/80 dark:border-white/[0.07]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <a
             href="#top"
             onClick={(e) => {
               e.preventDefault();
               setActiveSection('curriculum');
             }}
-            className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 font-display text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
           >
-            {t.brand}
+            <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-400 shadow-sm shadow-indigo-500" />
+            <span>AZIMJON</span>
+            <span className="text-indigo-500">.</span>
           </a>
 
+          {/* Centered Glassmorphic Pill Navigation */}
           <nav
             aria-label="Primary"
-            className="hidden lg:flex items-center gap-6 text-sm font-medium"
+            className="hidden lg:flex items-center gap-1 p-1.5 rounded-full bg-slate-100/90 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 backdrop-blur-md"
           >
             {navItems.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setActiveSection(item.id)}
-                className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                   activeSection === item.id
-                    ? 'border-sky-600 text-slate-900 dark:text-white font-semibold'
-                    : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                    ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-sm shadow-indigo-600/30'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {item.label}
@@ -395,27 +498,64 @@ function FrontendCoreApp() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          {/* Right Controls: Language Pill, Theme Toggle, Gmail Auth */}
+          <div className="flex items-center gap-2 shrink-0">
+            <div
+              role="group"
+              aria-label="Language Selector"
+              className="hidden sm:inline-flex items-center gap-0.5 p-1 rounded-full bg-slate-100 dark:bg-white/[0.05] border border-slate-200 dark:border-white/10"
+            >
+              {(
+                [
+                  { code: 'uz', label: 'UZ' },
+                  { code: 'ru', label: 'RU' },
+                  { code: 'en', label: 'EN' },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.code}
+                  type="button"
+                  onClick={() => setLang(item.code)}
+                  className={`px-2 py-1 text-[11px] font-bold rounded-full transition-colors cursor-pointer ${
+                    lang === item.code
+                      ? 'bg-indigo-600 text-white'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setDark((d) => !d)}
+              title={dark ? t.theme.light : t.theme.dark}
+              className="p-2 rounded-full bg-slate-100 dark:bg-white/[0.05] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-amber-300 hover:border-indigo-400 transition-colors cursor-pointer"
+            >
+              {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+
             {user ? (
-              <div className="flex items-center gap-2.5">
-                <div className="hidden sm:flex items-center gap-2 text-xs">
+              <div className="flex items-center gap-2">
+                <div className="hidden md:flex items-center gap-2 text-xs pl-1.5 pr-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/[0.05] border border-slate-200 dark:border-white/10">
                   {user.photoURL ? (
                     <img
                       src={user.photoURL}
                       alt=""
                       referrerPolicy="no-referrer"
-                      className="w-7 h-7 rounded-full object-cover"
+                      className="w-6 h-6 rounded-full object-cover"
                     />
                   ) : (
-                    <div className="w-7 h-7 rounded-full bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-300 flex items-center justify-center font-bold text-xs">
+                    <div className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-[11px]">
                       {(user.displayName || user.email || 'U').slice(0, 1).toUpperCase()}
                     </div>
                   )}
                   <div className="leading-tight text-left">
-                    <div className="font-semibold text-slate-900 dark:text-slate-100 max-w-[120px] truncate">
+                    <div className="font-semibold text-slate-900 dark:text-white max-w-[110px] truncate">
                       {user.displayName || user.email}
                     </div>
-                    <div className="text-[11px] text-sky-700 dark:text-sky-400">
+                    <div className="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold">
                       {isAdmin ? t.auth.roleAdmin : t.auth.roleStudent}
                     </div>
                   </div>
@@ -424,10 +564,10 @@ function FrontendCoreApp() {
                   type="button"
                   disabled={authBusy}
                   onClick={() => void handleSignOut()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full border border-slate-200 dark:border-white/15 bg-white dark:bg-white/[0.05] text-slate-700 dark:text-slate-200 hover:border-rose-400 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
-                  <span>{t.auth.signOut}</span>
+                  <span className="hidden sm:inline">{t.auth.signOut}</span>
                 </button>
               </div>
             ) : (
@@ -435,38 +575,30 @@ function FrontendCoreApp() {
                 type="button"
                 disabled={authBusy}
                 onClick={() => void handleSignIn()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:border-sky-500 whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:from-indigo-500 hover:to-purple-500 shadow-md shadow-indigo-600/25 whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <LogIn className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                <LogIn className="w-3.5 h-3.5" />
                 <span>{authBusy ? t.auth.signingIn : t.auth.signInGmail}</span>
               </button>
             )}
-
-            <button
-              type="button"
-              onClick={() => setActiveSection('codelab')}
-              className="hidden sm:inline-flex px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-sky-600 text-white hover:bg-sky-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              {t.primaryCta}
-            </button>
           </div>
         </div>
       </header>
 
       <main
         id="top"
-        className={`flex-1 ${workspaceWidthClass} w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-10 transition-all duration-200 ${
+        className={`relative z-10 flex-1 ${workspaceWidthClass} w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-10 transition-all duration-200 ${
           deviceMode !== 'desktop'
-            ? 'my-4 rounded-2xl border border-slate-300 dark:border-slate-700 shadow-lg bg-[#F8FAFC] dark:bg-[#0B1120]'
+            ? 'my-4 rounded-3xl border border-slate-300 dark:border-indigo-500/30 shadow-2xl bg-[#F8FAFC] dark:bg-[#07080f]'
             : ''
         }`}
       >
         {authError && (
           <div
             role="alert"
-            className="p-3.5 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 text-xs sm:text-sm flex items-center justify-between gap-3"
+            className="p-3.5 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 text-xs sm:text-sm flex items-center justify-between gap-3"
           >
-            <span>{authError}</span>
+            <span className="break-all">{authError}</span>
             <button
               type="button"
               onClick={() => setAuthError(null)}
@@ -477,114 +609,165 @@ function FrontendCoreApp() {
           </div>
         )}
 
-        {/* Hero & Workspace Controls */}
-        <section className="space-y-6">
-          {/* Language, Active Timer, Device Mode, Theme, Desktop Zip Bundle */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div
-                role="group"
-                aria-label="Language Selector"
-                className="inline-flex items-center gap-1 p-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg"
-              >
-                {(
-                  [
-                    { code: 'uz', label: 'O‘zbekcha' },
-                    { code: 'ru', label: 'Русский' },
-                    { code: 'en', label: 'English' },
-                  ] as const
-                ).map((item) => (
-                  <button
-                    key={item.code}
-                    type="button"
-                    onClick={() => setLang(item.code)}
-                    className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      lang === item.code
-                        ? 'bg-sky-600 text-white'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
+        {/* Cosmic 2-Column Hero & Workspace Controls */}
+        <section className="space-y-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            {/* Left Column: Wireframe Globe + Cosmic Headline + Gradient Buttons */}
+            <div className="lg:col-span-7 relative space-y-5">
+              <WireframeGlobeSvg />
+
+              <div className="relative inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-[11px] font-bold tracking-wider uppercase text-indigo-600 dark:text-indigo-300">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span>{heroEx.badge}</span>
               </div>
 
-              {/* Active Working Time Display */}
-              <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
-                <Clock className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
-                <span className="text-slate-500 dark:text-slate-400 hidden sm:inline">
-                  {t.workspace.activeTimer}:
-                </span>
-                <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
-                  {formatSecondsHms(studySeconds)}
-                </span>
-              </div>
-            </div>
+              <h1 className="relative text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.1]">
+                {t.heroTitle}
+              </h1>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              {/* Phone / Tablet / Desktop Viewport Mode */}
-              <div
-                role="group"
-                aria-label={t.workspace.deviceLabel}
-                className="inline-flex items-center gap-1 p-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg"
-              >
-                {(
-                  [
-                    { id: 'mobile', label: t.workspace.mobile, Icon: Smartphone },
-                    { id: 'tablet', label: t.workspace.tablet, Icon: Tablet },
-                    { id: 'desktop', label: t.workspace.desktop, Icon: Monitor },
-                  ] as const
-                ).map(({ id, label, Icon }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setDeviceMode(id)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      deviceMode === id
-                        ? 'bg-slate-900 dark:bg-sky-600 text-white'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">{label}</span>
-                  </button>
-                ))}
-              </div>
-
-              {/* Download Desktop/Frontent SAYT.zip */}
-              <button
-                type="button"
-                onClick={downloadFrontentSaytZip}
-                title={t.workspace.sourceZipHint}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-sky-700 dark:text-sky-400 hover:border-sky-500 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <FolderDown className="w-3.5 h-3.5" />
-                <span>{t.workspace.downloadSourceZip}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setDark((d) => !d)}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-sky-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                {dark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-                <span>{dark ? t.theme.light : t.theme.dark}</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-3 max-w-3xl">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-[1.12]">
-              {t.heroTitle}
-            </h1>
-            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
-              {t.heroSubtitle}
-            </p>
-            {!user && (
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {t.auth.guestNote}
+              <p className="relative text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+                {t.heroSubtitle}
               </p>
-            )}
+
+              {/* Cosmic Gradient Action Pills */}
+              <div className="relative flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setActiveSection('codelab')}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-sky-600 hover:from-indigo-500 hover:to-purple-500 shadow-lg shadow-indigo-600/30 transition-all cursor-pointer"
+                >
+                  <span>{t.primaryCta}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveSection('search')}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs sm:text-sm font-semibold bg-white dark:bg-white/[0.06] border border-slate-200 dark:border-white/15 text-slate-800 dark:text-slate-100 hover:border-indigo-400 transition-colors cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4 text-purple-400" />
+                  <span>{heroEx.aiCta}</span>
+                </button>
+              </div>
+
+              {/* Compact Workspace Utility Strip */}
+              <div className="relative flex flex-wrap items-center gap-2 pt-2">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-xs">
+                  <Clock className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                  <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                    {formatSecondsHms(studySeconds)}
+                  </span>
+                </div>
+
+                <div
+                  role="group"
+                  aria-label={t.workspace.deviceLabel}
+                  className="inline-flex items-center gap-1 p-1 rounded-full bg-white dark:bg-white/[0.04] border border-slate-200 dark:border-white/10"
+                >
+                  {(
+                    [
+                      { id: 'mobile', label: t.workspace.mobile, Icon: Smartphone },
+                      { id: 'tablet', label: t.workspace.tablet, Icon: Tablet },
+                      { id: 'desktop', label: t.workspace.desktop, Icon: Monitor },
+                    ] as const
+                  ).map(({ id, label, Icon }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setDeviceMode(id)}
+                      title={label}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full transition-colors cursor-pointer ${
+                        deviceMode === id
+                          ? 'bg-indigo-600 text-white'
+                          : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">{label}</span>
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={downloadFrontentSaytZip}
+                  title={t.workspace.sourceZipHint}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-xs font-semibold text-indigo-600 dark:text-indigo-300 hover:border-indigo-400 transition-colors cursor-pointer"
+                >
+                  <FolderDown className="w-3.5 h-3.5" />
+                  <span>{t.workspace.downloadSourceZip}</span>
+                </button>
+              </div>
+
+              {!user && (
+                <p className="relative text-xs text-slate-500 dark:text-slate-400">
+                  {t.auth.guestNote}
+                </p>
+              )}
+            </div>
+
+            {/* Right Column: Tech-Cornered Glassmorphic Developer Card */}
+            <div className="lg:col-span-5">
+              <div className="relative rounded-3xl bg-white/90 dark:bg-[#0d1021]/90 backdrop-blur-xl border border-slate-200 dark:border-indigo-500/25 p-5 sm:p-6 shadow-2xl shadow-indigo-950/30">
+                {/* Tech corner brackets */}
+                <span aria-hidden="true" className="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-indigo-400 rounded-tl-md" />
+                <span aria-hidden="true" className="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-purple-400 rounded-tr-md" />
+                <span aria-hidden="true" className="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-sky-400 rounded-bl-md" />
+                <span aria-hidden="true" className="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-indigo-400 rounded-br-md" />
+
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-indigo-600 dark:text-indigo-300">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Terminal className="w-3.5 h-3.5" />
+                      <span>{heroEx.cardRole}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-emerald-500">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                      <span>{heroEx.cardStatus}</span>
+                    </span>
+                  </div>
+
+                  <div className="p-4 rounded-2xl bg-slate-900 dark:bg-[#06070e] border border-white/10 font-mono text-xs text-slate-200 space-y-1.5">
+                    <div className="flex items-center gap-1.5 pb-1.5 border-b border-white/10">
+                      <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
+                      <span className="ml-2 text-[11px] text-slate-400">engineer.config.ts</span>
+                    </div>
+                    <div className="text-indigo-300">
+                      const <span className="text-sky-300">developer</span> = {'{'}
+                    </div>
+                    <div className="pl-4 text-slate-300">
+                      name: <span className="text-emerald-300">"{heroEx.cardTitle}"</span>,
+                    </div>
+                    <div className="pl-4 text-slate-300">
+                      stack: <span className="text-purple-300">"{heroEx.cardSub}"</span>,
+                    </div>
+                    <div className="pl-4 text-slate-300">
+                      xp: <span className="text-amber-300">{engineerXp}</span>,
+                    </div>
+                    <div className="text-indigo-300">{'}'};</div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                    <div className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                      <Cpu className="w-4 h-4 text-purple-400" />
+                      <span>React 19 + Vite + Gemini AI</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      {(['HTML', 'CSS', 'JS', 'TS'] as const).map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-2 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-500/25 text-[11px] font-mono font-semibold text-indigo-600 dark:text-indigo-300"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Mobile / Tablet Section Switcher */}
@@ -594,10 +777,10 @@ function FrontendCoreApp() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveSection(item.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0 cursor-pointer ${
                   activeSection === item.id
-                    ? 'bg-sky-600 text-white border-sky-600'
-                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                    ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white border-transparent'
+                    : 'bg-white dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'
                 }`}
               >
                 {item.label}
@@ -605,40 +788,40 @@ function FrontendCoreApp() {
             ))}
           </div>
 
-          {/* 4-Column Tabular Progress Strip */}
+          {/* 4-Column Cosmic Glass Progress Strip */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+            <div className="bg-white/90 dark:bg-[#0d1021]/85 backdrop-blur-md border border-slate-200 dark:border-white/10 hover:border-indigo-500/40 rounded-2xl p-4 transition-colors">
               <div className="text-xs text-slate-500 dark:text-slate-400">
                 {t.stats.lessonsLabel}
               </div>
-              <div className="text-2xl font-bold font-mono text-slate-900 dark:text-slate-50 mt-1 tabular-nums">
+              <div className="text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1 tabular-nums">
                 {completedLessons.length} / {LESSONS.length}
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+            <div className="bg-white/90 dark:bg-[#0d1021]/85 backdrop-blur-md border border-slate-200 dark:border-white/10 hover:border-purple-500/40 rounded-2xl p-4 transition-colors">
               <div className="text-xs text-slate-500 dark:text-slate-400">
                 {t.stats.challengesLabel}
               </div>
-              <div className="text-2xl font-bold font-mono text-slate-900 dark:text-slate-50 mt-1 tabular-nums">
+              <div className="text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1 tabular-nums">
                 {solvedLabs.length} / {CODE_CHALLENGES.length}
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+            <div className="bg-white/90 dark:bg-[#0d1021]/85 backdrop-blur-md border border-slate-200 dark:border-white/10 hover:border-sky-500/40 rounded-2xl p-4 transition-colors">
               <div className="text-xs text-slate-500 dark:text-slate-400">
                 {t.stats.examLabel}
               </div>
-              <div className="text-2xl font-bold font-mono text-slate-900 dark:text-slate-50 mt-1 tabular-nums">
+              <div className="text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1 tabular-nums">
                 {examAccuracy}%
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+            <div className="bg-white/90 dark:bg-[#0d1021]/85 backdrop-blur-md border border-slate-200 dark:border-indigo-500/30 rounded-2xl p-4 transition-colors">
               <div className="text-xs text-slate-500 dark:text-slate-400">
                 {t.stats.xpLabel}
               </div>
-              <div className="text-2xl font-bold font-mono text-sky-600 dark:text-sky-400 mt-1 tabular-nums">
+              <div className="text-2xl font-bold font-mono bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent mt-1 tabular-nums">
                 {engineerXp} XP
               </div>
             </div>
@@ -697,13 +880,13 @@ function FrontendCoreApp() {
         </div>
       </main>
 
-      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-6">
+      <footer className="relative z-10 border-t border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-[#07080f]/90 backdrop-blur-md py-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <span>{t.footerNote}</span>
           <button
             type="button"
             onClick={downloadFrontentSaytZip}
-            className="text-sky-700 dark:text-sky-400 hover:underline font-medium cursor-pointer"
+            className="text-indigo-600 dark:text-indigo-400 hover:underline font-medium cursor-pointer"
           >
             {t.workspace.downloadSourceZip}
           </button>

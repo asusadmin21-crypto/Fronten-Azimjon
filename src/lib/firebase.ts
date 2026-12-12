@@ -265,6 +265,25 @@ export async function fetchAllLearnersForAdmin(): Promise<UserProfileDoc[]> {
   }
 }
 
+export async function adminUpdateUserRole(
+  targetUid: string,
+  targetEmail: string,
+  newRole: 'student' | 'admin'
+): Promise<void> {
+  if (targetEmail.toLowerCase() === ADMIN_EMAIL && newRole !== 'admin') {
+    throw new Error('Asosiy admin hisobini oddiy foydalanuvchiga tushirib bo‘lmaydi.');
+  }
+  const path = `users/${targetUid}`;
+  try {
+    await updateDoc(doc(db, 'users', targetUid), {
+      role: newRole,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
 export async function adminResetStudentAttempts(studentUid: string): Promise<void> {
   const path = `users/${studentUid}/testAttempts`;
   try {
@@ -279,6 +298,26 @@ export async function adminResetStudentAttempts(studentUid: string): Promise<voi
     await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function adminResetFullStudentProgress(studentUid: string): Promise<void> {
+  const path = `users/${studentUid}`;
+  try {
+    const snap = await getDocs(query(collection(db, 'users', studentUid, 'testAttempts'), limit(250)));
+    const batch = writeBatch(db);
+    snap.docs.forEach((d) => batch.delete(d.ref));
+    batch.update(doc(db, 'users', studentUid), {
+      studySeconds: 0,
+      completedLessons: [],
+      solvedLabs: [],
+      attemptedCount: 0,
+      correctCount: 0,
+      updatedAt: serverTimestamp(),
+    });
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
 
@@ -314,6 +353,24 @@ export async function adminPublishCurriculumUpdate(
     return created.data() as CurriculumUpdateDoc;
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function adminEditCurriculumUpdate(
+  updateId: string,
+  input: { trackId: TrackId; title: string; summary: string; codeExample: string }
+): Promise<void> {
+  const path = `curriculumUpdates/${updateId}`;
+  try {
+    await updateDoc(doc(db, 'curriculumUpdates', updateId), {
+      trackId: input.trackId,
+      title: input.title.trim().slice(0, 160),
+      summary: input.summary.trim().slice(0, 2000),
+      codeExample: input.codeExample.slice(0, 4000),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }
 
