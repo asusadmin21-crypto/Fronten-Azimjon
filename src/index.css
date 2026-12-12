@@ -47,7 +47,6 @@
   }
 }
 
-
 @keyframes cosmicFloat {
   0%, 100% { transform: translateY(0px) translateX(0px) scale(1); }
   50% { transform: translateY(-18px) translateX(8px) scale(1.12); }
@@ -58,10 +57,60 @@
   to { transform: rotate(360deg); }
 }
 
+@keyframes cosmicPulseGlow {
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.06); }
+}
+
 .animate-cosmic-float {
   animation: cosmicFloat var(--float-dur, 7s) ease-in-out infinite;
 }
 
 .animate-cosmic-spin {
   animation: cosmicSpinSlow 42s linear infinite;
+}
+
+.animate-cosmic-glow {
+  animation: cosmicPulseGlow 6s ease-in-out infinite;
+}
+
+.cosmic-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(99, 102, 241, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 102, 241, 0.07) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.dark .cosmic-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(129, 140, 248, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(129, 140, 248, 0.08) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Ichki bo'lim kartalarini kosmik tungi mavzu bilan uyg'unlashtirish */
+.dark main section .bg-white,
+.dark main > div .bg-white {
+  background-color: rgba(13, 16, 33, 0.88) !important;
+  backdrop-filter: blur(12px);
+}
+
+.dark main section .border-slate-800,
+.dark main > div .border-slate-800 {
+  border-color: rgba(129, 140, 248, 0.16) !important;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(99, 102, 241, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.6);
 }

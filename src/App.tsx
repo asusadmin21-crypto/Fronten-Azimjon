@@ -15,6 +15,12 @@ import {
   Sparkles,
   Terminal,
   Cpu,
+  BookOpen,
+  PlayCircle,
+  Code2,
+  Trophy,
+  Bot,
+  ShieldCheck,
 } from 'lucide-react';
 import { CurriculumSection } from './components/CurriculumSection';
 import { SimulationsSection } from './components/SimulationsSection';
@@ -51,24 +57,24 @@ function readJson<T>(key: string, fallback: T): T {
 }
 
 const COSMIC_PIXELS = [
-  { top: '7%', left: '6%', size: 8, color: 'bg-indigo-500/45', dur: '6.5s', delay: '0s' },
-  { top: '14%', left: '22%', size: 6, color: 'bg-purple-500/40', dur: '8s', delay: '1s' },
-  { top: '9%', left: '46%', size: 10, color: 'bg-sky-400/35', dur: '7.2s', delay: '0.4s' },
-  { top: '18%', left: '78%', size: 8, color: 'bg-emerald-400/35', dur: '9s', delay: '1.5s' },
-  { top: '11%', left: '91%', size: 7, color: 'bg-fuchsia-500/40', dur: '6.8s', delay: '0.8s' },
-  { top: '28%', left: '12%', size: 10, color: 'bg-sky-500/35', dur: '8.5s', delay: '0.2s' },
-  { top: '34%', left: '37%', size: 6, color: 'bg-indigo-400/40', dur: '7.4s', delay: '1.2s' },
-  { top: '25%', left: '64%', size: 9, color: 'bg-purple-400/35', dur: '6.9s', delay: '2s' },
-  { top: '39%', left: '86%', size: 8, color: 'bg-indigo-500/40', dur: '8.2s', delay: '0.5s' },
-  { top: '48%', left: '5%', size: 7, color: 'bg-emerald-400/35', dur: '7.6s', delay: '1.7s' },
-  { top: '54%', left: '29%', size: 9, color: 'bg-fuchsia-500/30', dur: '9.1s', delay: '0.3s' },
-  { top: '51%', left: '73%', size: 7, color: 'bg-sky-400/40', dur: '6.7s', delay: '1.1s' },
-  { top: '66%', left: '16%', size: 8, color: 'bg-purple-500/35', dur: '8.4s', delay: '0.9s' },
-  { top: '71%', left: '53%', size: 6, color: 'bg-indigo-400/35', dur: '7.1s', delay: '1.4s' },
-  { top: '64%', left: '93%', size: 9, color: 'bg-emerald-400/35', dur: '8.8s', delay: '0.6s' },
-  { top: '82%', left: '9%', size: 8, color: 'bg-sky-500/35', dur: '7.8s', delay: '1.9s' },
-  { top: '86%', left: '41%', size: 7, color: 'bg-purple-400/40', dur: '6.6s', delay: '0.7s' },
-  { top: '79%', left: '81%', size: 10, color: 'bg-indigo-500/35', dur: '9.3s', delay: '1.3s' },
+  { top: '6%', left: '5%', size: 8, color: 'bg-indigo-500/50', dur: '6.5s', delay: '0s' },
+  { top: '13%', left: '21%', size: 6, color: 'bg-purple-500/45', dur: '8s', delay: '1s' },
+  { top: '8%', left: '47%', size: 10, color: 'bg-sky-400/40', dur: '7.2s', delay: '0.4s' },
+  { top: '17%', left: '79%', size: 8, color: 'bg-emerald-400/40', dur: '9s', delay: '1.5s' },
+  { top: '10%', left: '92%', size: 7, color: 'bg-fuchsia-500/45', dur: '6.8s', delay: '0.8s' },
+  { top: '27%', left: '11%', size: 10, color: 'bg-sky-500/40', dur: '8.5s', delay: '0.2s' },
+  { top: '33%', left: '38%', size: 6, color: 'bg-indigo-400/45', dur: '7.4s', delay: '1.2s' },
+  { top: '24%', left: '65%', size: 9, color: 'bg-purple-400/40', dur: '6.9s', delay: '2s' },
+  { top: '38%', left: '87%', size: 8, color: 'bg-indigo-500/45', dur: '8.2s', delay: '0.5s' },
+  { top: '47%', left: '4%', size: 7, color: 'bg-emerald-400/40', dur: '7.6s', delay: '1.7s' },
+  { top: '53%', left: '28%', size: 9, color: 'bg-fuchsia-500/35', dur: '9.1s', delay: '0.3s' },
+  { top: '50%', left: '74%', size: 7, color: 'bg-sky-400/45', dur: '6.7s', delay: '1.1s' },
+  { top: '65%', left: '15%', size: 8, color: 'bg-purple-500/40', dur: '8.4s', delay: '0.9s' },
+  { top: '70%', left: '54%', size: 6, color: 'bg-indigo-400/40', dur: '7.1s', delay: '1.4s' },
+  { top: '63%', left: '94%', size: 9, color: 'bg-emerald-400/40', dur: '8.8s', delay: '0.6s' },
+  { top: '81%', left: '8%', size: 8, color: 'bg-sky-500/40', dur: '7.8s', delay: '1.9s' },
+  { top: '85%', left: '42%', size: 7, color: 'bg-purple-400/45', dur: '6.6s', delay: '0.7s' },
+  { top: '78%', left: '82%', size: 10, color: 'bg-indigo-500/40', dur: '9.3s', delay: '1.3s' },
 ];
 
 const HERO_EXTRA: Record<
@@ -80,23 +86,26 @@ const HERO_EXTRA: Record<
     cardStatus: string;
     cardTitle: string;
     cardSub: string;
+    overallProgress: string;
   }
 > = {
   uz: {
     badge: 'LOYIHALAR VA O‘RGANISH UCHUN TAYYOR',
     aiCta: 'AI Ustoz bilan o‘rganish',
     cardRole: 'FRONTEND MUHANDISLIK MUHITI',
-    cardStatus: 'Jonli sinxronizatsiya',
+    cardStatus: 'Jonli bulut sinxronizatsiyasi',
     cardTitle: 'Azimjon • Veb-muhandis',
     cardSub: 'HTML5 • CSS3 • JavaScript • React • TypeScript • AI',
+    overallProgress: 'Umumiy o‘zlashtirish darajasi',
   },
   ru: {
     badge: 'ГОТОВО ДЛЯ ПРОЕКТОВ И ОБУЧЕНИЯ',
     aiCta: 'Изучать с AI-наставником',
     cardRole: 'СРЕДА FRONTEND-РАЗРАБОТКИ',
-    cardStatus: 'Живая синхронизация',
+    cardStatus: 'Живая облачная синхронизация',
     cardTitle: 'Azimjon • Веб-инженер',
     cardSub: 'HTML5 • CSS3 • JavaScript • React • TypeScript • AI',
+    overallProgress: 'Общий прогресс освоения',
   },
   en: {
     badge: 'AVAILABLE FOR PROJECTS & MASTERY',
@@ -105,16 +114,17 @@ const HERO_EXTRA: Record<
     cardStatus: 'Live Cloud Sync',
     cardTitle: 'Azimjon • Web Engineer',
     cardSub: 'HTML5 • CSS3 • JavaScript • React • TypeScript • AI',
+    overallProgress: 'Overall Engineering Mastery',
   },
 };
 
 function CosmicBackdrop() {
   return (
-    <div aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-      {/* Subtle cosmic nebula glows */}
-      <div className="absolute -top-32 -left-24 w-[460px] h-[460px] rounded-full bg-indigo-600/10 dark:bg-indigo-600/15 blur-3xl" />
-      <div className="absolute top-1/4 -right-24 w-[420px] h-[420px] rounded-full bg-purple-600/10 dark:bg-purple-600/15 blur-3xl" />
-      <div className="absolute bottom-0 left-1/3 w-[380px] h-[380px] rounded-full bg-sky-500/10 dark:bg-sky-500/10 blur-3xl" />
+    <div aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden z-0 cosmic-grid-bg">
+      {/* Deep cosmic nebula glows */}
+      <div className="absolute -top-36 -left-28 w-[520px] h-[520px] rounded-full bg-indigo-600/15 dark:bg-indigo-600/20 blur-3xl animate-cosmic-glow" />
+      <div className="absolute top-1/4 -right-28 w-[460px] h-[460px] rounded-full bg-purple-600/15 dark:bg-purple-600/20 blur-3xl animate-cosmic-glow" />
+      <div className="absolute bottom-0 left-1/3 w-[420px] h-[420px] rounded-full bg-sky-500/10 dark:bg-sky-500/15 blur-3xl" />
 
       {/* Floating colored pixel squares */}
       {COSMIC_PIXELS.map((px, idx) => (
@@ -140,7 +150,7 @@ function WireframeGlobeSvg() {
     <svg
       aria-hidden="true"
       viewBox="0 0 320 320"
-      className="pointer-events-none absolute -top-10 -left-10 w-72 h-72 sm:w-80 sm:h-80 text-indigo-500/20 dark:text-indigo-400/20 animate-cosmic-spin"
+      className="pointer-events-none absolute -top-12 -left-12 w-72 h-72 sm:w-80 sm:h-80 text-indigo-500/25 dark:text-indigo-400/25 animate-cosmic-spin"
     >
       <circle cx="160" cy="160" r="130" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="4 4" />
       <ellipse cx="160" cy="160" rx="130" ry="52" fill="none" stroke="currentColor" strokeWidth="1" />
@@ -172,7 +182,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryS
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] dark:bg-[#07080f] p-6">
+        <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] dark:bg-[#06070e] p-6">
           <div className="max-w-md w-full bg-white dark:bg-[#0d1021] border border-rose-200 dark:border-rose-800 rounded-2xl p-6 space-y-4 text-slate-900 dark:text-slate-100">
             <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-bold">
               <AlertTriangle className="w-5 h-5" />
@@ -441,13 +451,17 @@ function FrontendCoreApp() {
   const engineerXp =
     completedLessons.length * 100 + solvedLabs.length * 150 + correctExamCount * 50;
 
-  const navItems: { id: AppSection; label: string }[] = [
-    { id: 'curriculum', label: t.nav.curriculum },
-    { id: 'simulations', label: t.nav.simulations },
-    { id: 'codelab', label: t.nav.codelab },
-    { id: 'trainer', label: t.nav.trainer },
-    { id: 'search', label: t.nav.search },
-    ...(isAdmin ? [{ id: 'admin' as const, label: t.nav.admin }] : []),
+  const totalUnits = LESSONS.length + CODE_CHALLENGES.length + EXAM_QUESTIONS.length;
+  const completedUnits = completedLessons.length + solvedLabs.length + correctExamCount;
+  const overallPercent = Math.min(100, Math.round((completedUnits / totalUnits) * 100));
+
+  const navItems: { id: AppSection; label: string; Icon: typeof BookOpen }[] = [
+    { id: 'curriculum', label: t.nav.curriculum, Icon: BookOpen },
+    { id: 'simulations', label: t.nav.simulations, Icon: PlayCircle },
+    { id: 'codelab', label: t.nav.codelab, Icon: Code2 },
+    { id: 'trainer', label: t.nav.trainer, Icon: Trophy },
+    { id: 'search', label: t.nav.search, Icon: Bot },
+    ...(isAdmin ? [{ id: 'admin' as const, label: t.nav.admin, Icon: ShieldCheck }] : []),
   ];
 
   const workspaceWidthClass =
@@ -458,11 +472,11 @@ function FrontendCoreApp() {
       : 'max-w-7xl';
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#07080f] text-slate-900 dark:text-slate-100 selection:bg-indigo-500 selection:text-white">
+    <div className="relative min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#06070e] text-slate-900 dark:text-slate-100 selection:bg-indigo-500 selection:text-white">
       <CosmicBackdrop />
 
       {/* Cosmic Floating Pill Top Bar */}
-      <header className="sticky top-0 z-30 bg-white/80 dark:bg-[#07080f]/80 backdrop-blur-xl border-b border-slate-200/80 dark:border-white/[0.07]">
+      <header className="sticky top-0 z-30 bg-white/80 dark:bg-[#06070e]/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-white/[0.08]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <a
             href="#top"
@@ -472,7 +486,7 @@ function FrontendCoreApp() {
             }}
             className="inline-flex items-center gap-2 font-display text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
           >
-            <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-400 shadow-sm shadow-indigo-500" />
+            <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-indigo-500 via-purple-400 to-sky-400 shadow-sm shadow-indigo-500" />
             <span>AZIMJON</span>
             <span className="text-indigo-500">.</span>
           </a>
@@ -480,20 +494,21 @@ function FrontendCoreApp() {
           {/* Centered Glassmorphic Pill Navigation */}
           <nav
             aria-label="Primary"
-            className="hidden lg:flex items-center gap-1 p-1.5 rounded-full bg-slate-100/90 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 backdrop-blur-md"
+            className="hidden lg:flex items-center gap-1 p-1.5 rounded-full bg-slate-100/90 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 backdrop-blur-md shadow-inner"
           >
-            {navItems.map((item) => (
+            {navItems.map(({ id, label, Icon }) => (
               <button
-                key={item.id}
+                key={id}
                 type="button"
-                onClick={() => setActiveSection(item.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
-                  activeSection === item.id
-                    ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-sm shadow-indigo-600/30'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                onClick={() => setActiveSection(id)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                  activeSection === id
+                    ? 'bg-gradient-to-r from-indigo-600 via-purple-600 to-sky-600 text-white shadow-md shadow-indigo-600/30'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/5'
                 }`}
               >
-                {item.label}
+                <Icon className="w-3.5 h-3.5" />
+                <span>{label}</span>
               </button>
             ))}
           </nav>
@@ -544,7 +559,7 @@ function FrontendCoreApp() {
                       src={user.photoURL}
                       alt=""
                       referrerPolicy="no-referrer"
-                      className="w-6 h-6 rounded-full object-cover"
+                      className="w-6 h-6 rounded-full object-cover ring-1 ring-indigo-400/50"
                     />
                   ) : (
                     <div className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-[11px]">
@@ -589,7 +604,7 @@ function FrontendCoreApp() {
         id="top"
         className={`relative z-10 flex-1 ${workspaceWidthClass} w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-10 transition-all duration-200 ${
           deviceMode !== 'desktop'
-            ? 'my-4 rounded-3xl border border-slate-300 dark:border-indigo-500/30 shadow-2xl bg-[#F8FAFC] dark:bg-[#07080f]'
+            ? 'my-4 rounded-3xl border border-slate-300 dark:border-indigo-500/30 shadow-2xl bg-[#F8FAFC] dark:bg-[#06070e]'
             : ''
         }`}
       >
@@ -616,7 +631,7 @@ function FrontendCoreApp() {
             <div className="lg:col-span-7 relative space-y-5">
               <WireframeGlobeSvg />
 
-              <div className="relative inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-[11px] font-bold tracking-wider uppercase text-indigo-600 dark:text-indigo-300">
+              <div className="relative inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-[11px] font-bold tracking-wider uppercase text-indigo-600 dark:text-indigo-300 shadow-sm">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                 <span>{heroEx.badge}</span>
               </div>
@@ -708,7 +723,7 @@ function FrontendCoreApp() {
 
             {/* Right Column: Tech-Cornered Glassmorphic Developer Card */}
             <div className="lg:col-span-5">
-              <div className="relative rounded-3xl bg-white/90 dark:bg-[#0d1021]/90 backdrop-blur-xl border border-slate-200 dark:border-indigo-500/25 p-5 sm:p-6 shadow-2xl shadow-indigo-950/30">
+              <div className="relative rounded-3xl bg-white/90 dark:bg-[#0d1021]/90 backdrop-blur-xl border border-slate-200 dark:border-indigo-500/30 p-5 sm:p-6 shadow-2xl shadow-indigo-950/40">
                 {/* Tech corner brackets */}
                 <span aria-hidden="true" className="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-indigo-400 rounded-tl-md" />
                 <span aria-hidden="true" className="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-purple-400 rounded-tr-md" />
@@ -721,13 +736,13 @@ function FrontendCoreApp() {
                       <Terminal className="w-3.5 h-3.5" />
                       <span>{heroEx.cardRole}</span>
                     </span>
-                    <span className="inline-flex items-center gap-1 text-emerald-500">
+                    <span className="inline-flex items-center gap-1.5 text-emerald-500">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
                       <span>{heroEx.cardStatus}</span>
                     </span>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-slate-900 dark:bg-[#06070e] border border-white/10 font-mono text-xs text-slate-200 space-y-1.5">
+                  <div className="p-4 rounded-2xl bg-slate-900 dark:bg-[#05060c] border border-white/10 font-mono text-xs text-slate-200 space-y-1.5">
                     <div className="flex items-center gap-1.5 pb-1.5 border-b border-white/10">
                       <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
                       <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
@@ -747,6 +762,24 @@ function FrontendCoreApp() {
                       xp: <span className="text-amber-300">{engineerXp}</span>,
                     </div>
                     <div className="text-indigo-300">{'}'};</div>
+                  </div>
+
+                  {/* Overall Mastery Progress Bar */}
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] font-semibold">
+                      <span className="text-slate-600 dark:text-slate-300">
+                        {heroEx.overallProgress}
+                      </span>
+                      <span className="font-mono text-indigo-600 dark:text-indigo-300">
+                        {overallPercent}%
+                      </span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+                      <div
+                        style={{ width: `${overallPercent}%` }}
+                        className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-sky-400 transition-all duration-500"
+                      />
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
@@ -772,56 +805,69 @@ function FrontendCoreApp() {
 
           {/* Mobile / Tablet Section Switcher */}
           <div className="flex lg:hidden flex-wrap gap-1.5">
-            {navItems.map((item) => (
+            {navItems.map(({ id, label, Icon }) => (
               <button
-                key={item.id}
+                key={id}
                 type="button"
-                onClick={() => setActiveSection(item.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0 cursor-pointer ${
-                  activeSection === item.id
+                onClick={() => setActiveSection(id)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0 cursor-pointer ${
+                  activeSection === id
                     ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white border-transparent'
                     : 'bg-white dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'
                 }`}
               >
-                {item.label}
+                <Icon className="w-3.5 h-3.5" />
+                <span>{label}</span>
               </button>
             ))}
           </div>
 
           {/* 4-Column Cosmic Glass Progress Strip */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white/90 dark:bg-[#0d1021]/85 backdrop-blur-md border border-slate-200 dark:border-white/10 hover:border-indigo-500/40 rounded-2xl p-4 transition-colors">
+            <button
+              type="button"
+              onClick={() => setActiveSection('curriculum')}
+              className="text-left bg-white/90 dark:bg-[#0d1021]/85 backdrop-blur-md border border-slate-200 dark:border-white/10 hover:border-indigo-500/50 rounded-2xl p-4 transition-all cursor-pointer"
+            >
               <div className="text-xs text-slate-500 dark:text-slate-400">
                 {t.stats.lessonsLabel}
               </div>
               <div className="text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1 tabular-nums">
                 {completedLessons.length} / {LESSONS.length}
               </div>
-            </div>
+            </button>
 
-            <div className="bg-white/90 dark:bg-[#0d1021]/85 backdrop-blur-md border border-slate-200 dark:border-white/10 hover:border-purple-500/40 rounded-2xl p-4 transition-colors">
+            <button
+              type="button"
+              onClick={() => setActiveSection('codelab')}
+              className="text-left bg-white/90 dark:bg-[#0d1021]/85 backdrop-blur-md border border-slate-200 dark:border-white/10 hover:border-purple-500/50 rounded-2xl p-4 transition-all cursor-pointer"
+            >
               <div className="text-xs text-slate-500 dark:text-slate-400">
                 {t.stats.challengesLabel}
               </div>
               <div className="text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1 tabular-nums">
                 {solvedLabs.length} / {CODE_CHALLENGES.length}
               </div>
-            </div>
+            </button>
 
-            <div className="bg-white/90 dark:bg-[#0d1021]/85 backdrop-blur-md border border-slate-200 dark:border-white/10 hover:border-sky-500/40 rounded-2xl p-4 transition-colors">
+            <button
+              type="button"
+              onClick={() => setActiveSection('trainer')}
+              className="text-left bg-white/90 dark:bg-[#0d1021]/85 backdrop-blur-md border border-slate-200 dark:border-white/10 hover:border-sky-500/50 rounded-2xl p-4 transition-all cursor-pointer"
+            >
               <div className="text-xs text-slate-500 dark:text-slate-400">
                 {t.stats.examLabel}
               </div>
               <div className="text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1 tabular-nums">
                 {examAccuracy}%
               </div>
-            </div>
+            </button>
 
             <div className="bg-white/90 dark:bg-[#0d1021]/85 backdrop-blur-md border border-slate-200 dark:border-indigo-500/30 rounded-2xl p-4 transition-colors">
               <div className="text-xs text-slate-500 dark:text-slate-400">
                 {t.stats.xpLabel}
               </div>
-              <div className="text-2xl font-bold font-mono bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent mt-1 tabular-nums">
+              <div className="text-2xl font-bold font-mono bg-gradient-to-r from-indigo-400 via-purple-400 to-sky-400 bg-clip-text text-transparent mt-1 tabular-nums">
                 {engineerXp} XP
               </div>
             </div>
@@ -880,7 +926,7 @@ function FrontendCoreApp() {
         </div>
       </main>
 
-      <footer className="relative z-10 border-t border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-[#07080f]/90 backdrop-blur-md py-6">
+      <footer className="relative z-10 border-t border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-[#06070e]/90 backdrop-blur-md py-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <span>{t.footerNote}</span>
           <button
