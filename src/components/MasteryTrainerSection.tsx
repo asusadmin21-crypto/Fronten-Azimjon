@@ -1,0 +1,218 @@
+import { useState } from 'react';
+import { CheckCircle2, XCircle, RotateCcw } from 'lucide-react';
+import { EXAM_QUESTIONS } from '../data/challenges';
+import { TRACKS } from '../data/curriculum';
+import { UI_STRINGS } from '../data/translations';
+import { Language, TrackId } from '../types/learning';
+
+interface MasteryTrainerSectionProps {
+  lang: Language;
+  examAnswers: Record<string, number>;
+  onSelectAnswer: (questionId: string, optionIdx: number) => void;
+  onResetExam: () => void;
+}
+
+export function MasteryTrainerSection({
+  lang,
+  examAnswers,
+  onSelectAnswer,
+  onResetExam,
+}: MasteryTrainerSectionProps) {
+  const t = UI_STRINGS[lang].trainer;
+  const [filterTrack, setFilterTrack] = useState<'all' | TrackId>('all');
+
+  const filteredQuestions =
+    filterTrack === 'all'
+      ? EXAM_QUESTIONS
+      : EXAM_QUESTIONS.filter((q) => q.trackId === filterTrack);
+
+  const answeredCount = Object.keys(examAnswers).length;
+  const correctCount = EXAM_QUESTIONS.reduce(
+    (sum, q) => (examAnswers[q.id] === q.correctIndex ? sum + 1 : sum),
+    0
+  );
+
+  return (
+    <section aria-labelledby="trainer-heading" className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2 max-w-3xl">
+          <h2
+            id="trainer-heading"
+            className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50"
+          >
+            {t.sectionTitle}
+          </h2>
+          <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            {t.sectionDesc}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+            {t.scoreLabel}: {correctCount} / {EXAM_QUESTIONS.length} ({answeredCount}{' '}
+            {t.questionCount.toLowerCase()})
+          </div>
+          <button
+            type="button"
+            onClick={onResetExam}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>{t.resetExam}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Track Readiness Strip */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
+        <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+          {t.readinessTitle}
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          {TRACKS.map((track) => {
+            const qs = EXAM_QUESTIONS.filter((q) => q.trackId === track.id);
+            const right = qs.filter((q) => examAnswers[q.id] === q.correctIndex).length;
+            const pct = qs.length ? Math.round((right / qs.length) * 100) : 0;
+            return (
+              <div key={track.id} className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium text-slate-700 dark:text-slate-200 truncate">
+                    {track.focusArea[lang]}
+                  </span>
+                  <span className="font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                    {right}/{qs.length}
+                  </span>
+                </div>
+                <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-sky-600 transition-transform origin-left"
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Filter Tabs */}
+      <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700/70">
+        <button
+          type="button"
+          onClick={() => setFilterTrack('all')}
+          className={`px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            filterTrack === 'all'
+              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 shadow-sm'
+              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+          }`}
+        >
+          {t.filterAll} ({EXAM_QUESTIONS.length})
+        </button>
+        {TRACKS.map((track) => (
+          <button
+            key={track.id}
+            type="button"
+            onClick={() => setFilterTrack(track.id)}
+            className={`px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              filterTrack === track.id
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 shadow-sm'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            {track.focusArea[lang]}
+          </button>
+        ))}
+      </div>
+
+      {/* Question Cards */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {filteredQuestions.map((q, index) => {
+          const picked = examAnswers[q.id];
+          const hasAnswered = picked !== undefined;
+          const isCorrect = picked === q.correctIndex;
+          const track = TRACKS.find((tr) => tr.id === q.trackId);
+
+          return (
+            <div
+              key={q.id}
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4 flex flex-col justify-between"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                  <span className="font-mono font-semibold text-sky-700 dark:text-sky-400">
+                    Q{index + 1}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{track?.focusArea[lang]}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{q.difficulty[lang]}</span>
+                </div>
+
+                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 leading-snug">
+                  {q.question[lang]}
+                </h3>
+
+                <div className="space-y-2 pt-1">
+                  {q.options[lang].map((opt, optIdx) => {
+                    const selected = picked === optIdx;
+                    const rightOpt = optIdx === q.correctIndex;
+
+                    let cls =
+                      'border-slate-200 dark:border-slate-700 hover:border-sky-400 text-slate-800 dark:text-slate-200';
+                    if (hasAnswered) {
+                      if (rightOpt) {
+                        cls =
+                          'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100';
+                      } else if (selected) {
+                        cls =
+                          'border-rose-500 bg-rose-50/70 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100';
+                      } else {
+                        cls = 'border-slate-200 dark:border-slate-800 opacity-65';
+                      }
+                    }
+
+                    return (
+                      <button
+                        key={optIdx}
+                        type="button"
+                        onClick={() => onSelectAnswer(q.id, optIdx)}
+                        className={`w-full text-left px-3.5 py-2.5 rounded-lg border text-sm transition-colors cursor-pointer flex items-start gap-2.5 ${cls}`}
+                      >
+                        <span className="font-mono text-xs font-semibold opacity-70 mt-0.5">
+                          {String.fromCharCode(65 + optIdx)}.
+                        </span>
+                        <span>{opt}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {hasAnswered && (
+                <div
+                  className={`p-3.5 rounded-lg border text-xs sm:text-sm flex items-start gap-2.5 ${
+                    isCorrect
+                      ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200'
+                      : 'border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200'
+                  }`}
+                >
+                  {isCorrect ? (
+                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
+                  ) : (
+                    <XCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+                  )}
+                  <div className="space-y-1">
+                    <div className="font-semibold">
+                      {isCorrect ? t.correct : t.incorrect}
+                    </div>
+                    <p className="opacity-90 leading-relaxed">{q.explanation[lang]}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
