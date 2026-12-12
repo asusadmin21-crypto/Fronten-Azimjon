@@ -4,7 +4,13 @@ export type LocalizedText = Record<Language, string>;
 
 export type TrackId = 'html' | 'css' | 'javascript' | 'dom' | 'react' | 'backend';
 
-export type AppSection = 'curriculum' | 'simulations' | 'codelab' | 'trainer' | 'export';
+export type AppSection =
+  | 'curriculum'
+  | 'simulations'
+  | 'codelab'
+  | 'trainer'
+  | 'search'
+  | 'admin';
 
 export interface LessonCheck {
   question: LocalizedText;
@@ -36,6 +42,15 @@ export interface Track {
   title: LocalizedText;
   subtitle: LocalizedText;
   focusArea: LocalizedText;
+}
+
+export interface GlossaryItem {
+  id: string;
+  trackId: TrackId;
+  stage: 'beginner' | 'intermediate' | 'advanced';
+  syntax: string;
+  purpose: LocalizedText;
+  example: string;
 }
 
 export interface CodeChallenge {

@@ -7,7 +7,25 @@ export interface UiStrings {
     simulations: string;
     codelab: string;
     trainer: string;
-    export: string;
+    search: string;
+    admin: string;
+  };
+  auth: {
+    signInGmail: string;
+    signOut: string;
+    signingIn: string;
+    guestNote: string;
+    roleAdmin: string;
+    roleStudent: string;
+  };
+  workspace: {
+    activeTimer: string;
+    deviceLabel: string;
+    mobile: string;
+    tablet: string;
+    desktop: string;
+    downloadSourceZip: string;
+    sourceZipHint: string;
   };
   primaryCta: string;
   heroTitle: string;
@@ -41,6 +59,12 @@ export interface UiStrings {
     copyCode: string;
     copied: string;
     nextLesson: string;
+    glossaryTitle: string;
+    glossaryDesc: string;
+    stageBeginner: string;
+    stageIntermediate: string;
+    stageAdvanced: string;
+    updatesTitle: string;
   };
   simulations: {
     sectionTitle: string;
@@ -74,20 +98,57 @@ export interface UiStrings {
     filterAll: string;
     questionCount: string;
     scoreLabel: string;
-    resetExam: string;
+    lockedNotice: string;
+    lockedBadge: string;
     correct: string;
     incorrect: string;
     readinessTitle: string;
+    downloadsTitle: string;
+    downloadJson: string;
+    downloadCsv: string;
+    downloadMd: string;
+    downloadTxt: string;
+    downloadHtml: string;
+    signInToSave: string;
   };
-  exportSection: {
+  search: {
     sectionTitle: string;
     sectionDesc: string;
-    folderNote: string;
-    downloadFile: string;
-    copyFile: string;
-    vercelTitle: string;
-    vercelDesc: string;
-    vercelSteps: [string, string, string];
+    placeholder: string;
+    askAiBtn: string;
+    askingBtn: string;
+    localMatchesTitle: string;
+    aiResultTitle: string;
+    takeawaysTitle: string;
+    codeExampleTitle: string;
+    noLocalMatches: string;
+    errorPrefix: string;
+    suggestionsLabel: string;
+  };
+  admin: {
+    sectionTitle: string;
+    sectionDesc: string;
+    accessDenied: string;
+    learnersTitle: string;
+    refreshBtn: string;
+    colLearner: string;
+    colRole: string;
+    colTime: string;
+    colLessons: string;
+    colLabs: string;
+    colExam: string;
+    colActions: string;
+    resetExamBtn: string;
+    exportAllCsv: string;
+    exportAllJson: string;
+    publishTitle: string;
+    fieldTrack: string;
+    fieldTitle: string;
+    fieldSummary: string;
+    fieldCode: string;
+    publishBtn: string;
+    publishedListTitle: string;
+    deleteBtn: string;
   };
   footerNote: string;
 }
@@ -99,17 +160,35 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
       curriculum: 'Darslik',
       simulations: 'Simulyatorlar',
       codelab: 'Kod Lab',
-      trainer: 'Sinov',
-      export: 'HTML/CSS/JS',
+      trainer: '180 Test',
+      search: 'AI Qidiruv',
+      admin: 'Admin',
+    },
+    auth: {
+      signInGmail: 'Gmail bilan kirish',
+      signOut: 'Chiqish',
+      signingIn: 'Kirilmoqda...',
+      guestNote: 'Natijalarni saqlash va hisobot yuklash uchun Gmail orqali kiring',
+      roleAdmin: 'Admin',
+      roleStudent: 'O‘quvchi',
+    },
+    workspace: {
+      activeTimer: 'Faol ish vaqti',
+      deviceLabel: 'Ekran rejimi',
+      mobile: 'Telefon',
+      tablet: 'Planshet',
+      desktop: 'Kompyuter',
+      downloadSourceZip: 'Frontent SAYT (.zip) yuklash',
+      sourceZipHint: 'Barcha HTML, CSS va JS kodlarini ish stolidagi Frontent SAYT papkasiga yuklang',
     },
     primaryCta: 'Mashqni boshlash',
-    heroTitle: 'Frontend, React, DOM va Backendni chuqur o‘rganish tizimi',
+    heroTitle: 'HTML, CSS, JS, DOM, React va Backendni noldan chuqur o‘rganish',
     heroSubtitle:
-      'Takrorlanmaydigan 18 ta chuqur dars, interaktiv brauzer simulyatorlari, jonli kod laboratoriyasi va katta muhandis darajasiga olib chiquvchi amaliy sinovlar.',
+      'Ketma-ket qo‘llanma, har bir teg va kod izohi, 18 ta chuqur muhandislik darsi, brauzer simulyatorlari, jonli kod laboratoriyasi, AI qidiruv va har bir yo‘nalishda 30 tadan (jami 180 ta) qulflangan sinov testlari.',
     stats: {
       lessonsLabel: 'O‘zlashtirilgan darslar',
       challengesLabel: 'Yechilgan kod vazifalari',
-      examLabel: 'Sinov aniqligi',
+      examLabel: '180 ta test natijasi',
       xpLabel: 'Muhandis balli',
     },
     theme: {
@@ -117,9 +196,9 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
       dark: 'Qorong‘i',
     },
     curriculum: {
-      sectionTitle: '01. Chuqur muhandislik darsligi',
+      sectionTitle: '01. Ketma-ket Darslik va Teglar Qo‘llanmasi',
       sectionDesc:
-        'Har bir mavzu faqat bitta aniq mexanizmni tushuntiradi — takrorlanishsiz, sodda va ishlab chiqarish darajasidagi kod namunalari bilan.',
+        'Boshlang‘ichdan eng so‘nggi Senior darajasigacha: har bir teg, CSS xossasi, JS metodi va React/Backend qoidasining sodda va amaliy izohi.',
       allTracks: 'Barcha yo‘nalishlar',
       completedTag: 'O‘zlashtirildi',
       mentalModelTitle: 'Asosiy ishlash mexanizmi',
@@ -136,6 +215,12 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
       copyCode: 'Nusxa olish',
       copied: 'Nusxalandi',
       nextLesson: 'Keyingi dars',
+      glossaryTitle: 'Teglar va API lar ro‘yxati (Boshlang‘ich → Yuqori)',
+      glossaryDesc: 'W3Schools tartibida har bir asosiy teg va kodning vazifasi hamda amaliy namunasi.',
+      stageBeginner: 'Boshlang‘ich',
+      stageIntermediate: 'O‘rta',
+      stageAdvanced: 'Yuqori',
+      updatesTitle: 'Admin e’lon qilgan yangi mavzular',
     },
     simulations: {
       sectionTitle: '02. Interaktiv brauzer simulyatorlari',
@@ -153,7 +238,7 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
     codelab: {
       sectionTitle: '03. Jonli kod laboratoriyasi',
       sectionDesc:
-        'Kod yozing, natijani darhol ko‘ring va avtomatik testlar orqali yechimingizni tekshiring.',
+        'Kod yozing, natijani telefon/planshet/kompyuter ekranida darhol ko‘ring va avtomatik testlar orqali yechimingizni tekshiring.',
       runPreview: 'Natijani ko‘rish',
       runTests: 'Testlarni tekshirish',
       showSolution: 'Yechimni ko‘rsatish',
@@ -166,34 +251,67 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
       solvedTag: 'Yechilgan',
     },
     trainer: {
-      sectionTitle: '04. Senior Frontend va Backend sinovi',
+      sectionTitle: '04. 180 ta Rasmiy Sinov (Har yo‘nalishda 30 tadan test)',
       sectionDesc:
-        'Haqiqiy texnik suhbatlarda so‘raladigan 18 ta noyob savol. Har bir javobdan so‘ng batafsil muhandislik izohi beriladi.',
+        'HTML, CSS, JS, DOM, React va Backendning har birida 30 tadan noyob savol. Diqqat: belgilangan javob darhol qulflanadi — xato belgilangandan so‘ng to‘g‘ri javobga qayta o‘zgartirib bo‘lmaydi.',
       filterAll: 'Barchasi',
       questionCount: 'Savollar',
       scoreLabel: 'Natija',
-      resetExam: 'Sinovni qayta boshlash',
+      lockedNotice: 'Qat’iy imtihon tartibi: bir marta belgilangan javob qulflanadi.',
+      lockedBadge: 'Qulflangan',
       correct: 'To‘g‘ri javob',
-      incorrect: 'Xato javob',
-      readinessTitle: 'Yo‘nalishlar bo‘yicha tayyorgarlik',
+      incorrect: 'Xato javob — qayta belgilash yopiq',
+      readinessTitle: 'Yo‘nalishlar bo‘yicha tayyorgarlik (30 tadan)',
+      downloadsTitle: 'Natijalarni barcha formatlarda yuklab olish',
+      downloadJson: 'JSON (.json)',
+      downloadCsv: 'Excel / CSV (.csv)',
+      downloadMd: 'Markdown (.md)',
+      downloadTxt: 'Matn (.txt)',
+      downloadHtml: 'HTML Hisobot (.html)',
+      signInToSave: 'Natijangiz bazada saqlanishi uchun Gmail bilan kiring.',
     },
-    exportSection: {
-      sectionTitle: '05. Mustaqil HTML, CSS va JS kodlari hamda Vercel',
+    search: {
+      sectionTitle: '05. Sun’iy Intellekt Qidiruv Tizimi',
       sectionDesc:
-        'Loyihaning alohida /standalone-html-css-js papkasida hech qanday kutubxonasiz ishlaydigan toza HTML, CSS va JavaScript fayllari tayyorlangan.',
-      folderNote: 'Papka manzili: /standalone-html-css-js/',
-      downloadFile: 'Yuklab olish',
-      copyFile: 'Kodni nusxalash',
-      vercelTitle: 'Vercelga yuklash bo‘yicha aniq yo‘riqnoma',
-      vercelDesc:
-        'Xavfsizlik sababli shaxsiy Vercel hisobingizga token kiritmasdan avtomatik yuklab bo‘lmaydi, lekin ushbu sayt yoki alohida papkani 1 daqiqada joylashtirishingiz mumkin:',
-      vercelSteps: [
-        '1. /standalone-html-css-js papkasini yuklab oling yoki loyiha ildizidan terminal oching.',
-        '2. Terminalda `npx vercel` buyrug‘ini bering yoki vercel.com/new sahifasiga papkani tashlang.',
-        '3. Vercel avtomatik HTTPS havola yaratib beradi — qo‘shimcha sozlash shart emas.',
-      ],
+        'Istalgan HTML tegi, CSS xossasi, JS metodi, React hooki yoki Backend mavzusini yozing — darslikdan tez toping va AI orqali sodda, aniq tushuntirish oling.',
+      placeholder: 'Masalan: flex-wrap, useEffect cleanup, SQL injection, <dialog>, Event Loop...',
+      askAiBtn: 'AI bilan tushuntirish',
+      askingBtn: 'AI javob tayyorlamoqda...',
+      localMatchesTitle: 'Darslik va qo‘llanmadan topilgan mavzular',
+      aiResultTitle: 'Sun’iy Intellekt Aniq Javobi',
+      takeawaysTitle: 'Amaliy qoidalar',
+      codeExampleTitle: 'Kod namunasi',
+      noLocalMatches: 'Darslikda aniq moslik topilmadi — yuqoridagi AI tugmasi orqali to‘liq javob oling.',
+      errorPrefix: 'Xatolik',
+      suggestionsLabel: 'Tezkor mavzular',
     },
-    footerNote: 'FrontendCore · Yangi O‘zbek lotin alifbosida, rus va ingliz tillarida.',
+    admin: {
+      sectionTitle: '06. Admin Boshqaruv Markazi',
+      sectionDesc:
+        'Sayt yangilanishlarini boshqarish, barcha Gmail orqali kirgan o‘quvchilarning vaqt va test natijalarini kuzatish.',
+      accessDenied: 'Bu bo‘lim faqat bosh Admin huquqiga ega hisob (asusadmin21@gmail.com) uchun ochiq.',
+      learnersTitle: 'Ro‘yxatdan o‘tgan foydalanuvchilar va ularning natijalari',
+      refreshBtn: 'Yangilash',
+      colLearner: 'Foydalanuvchi',
+      colRole: 'Rol',
+      colTime: 'Ish vaqti',
+      colLessons: 'Darslar',
+      colLabs: 'Kod Lab',
+      colExam: 'Testlar (180)',
+      colActions: 'Amal',
+      resetExamBtn: 'Testni ochish',
+      exportAllCsv: 'Barchasini CSV yuklash',
+      exportAllJson: 'Barchasini JSON yuklash',
+      publishTitle: 'Yangi dars yangilanishini nashr qilish',
+      fieldTrack: 'Yo‘nalish',
+      fieldTitle: 'Mavzu sarlavhasi',
+      fieldSummary: 'Sodda va aniq tushuncha',
+      fieldCode: 'Amaliy kod namunasi',
+      publishBtn: 'Saytga qo‘shish',
+      publishedListTitle: 'Nashr qilingan yangilanishlar',
+      deleteBtn: 'O‘chirish',
+    },
+    footerNote: 'FrontendCore · Yangi O‘zbek lotin alifbosida, rus va ingliz tillarida · Barcha OS va ekranlar uchun.',
   },
   ru: {
     brand: 'FrontendCore',
@@ -201,17 +319,35 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
       curriculum: 'Учебник',
       simulations: 'Симуляторы',
       codelab: 'Код-лаб',
-      trainer: 'Тренажёр',
-      export: 'HTML/CSS/JS',
+      trainer: '180 Тестов',
+      search: 'AI-поиск',
+      admin: 'Админ',
+    },
+    auth: {
+      signInGmail: 'Войти через Gmail',
+      signOut: 'Выйти',
+      signingIn: 'Вход...',
+      guestNote: 'Войдите через Gmail, чтобы сохранять прогресс и выгружать отчёты',
+      roleAdmin: 'Админ',
+      roleStudent: 'Ученик',
+    },
+    workspace: {
+      activeTimer: 'Время работы',
+      deviceLabel: 'Режим экрана',
+      mobile: 'Телефон',
+      tablet: 'Планшет',
+      desktop: 'Компьютер',
+      downloadSourceZip: 'Скачать Frontent SAYT (.zip)',
+      sourceZipHint: 'Распакуйте архив в папку Frontent SAYT на рабочем столе',
     },
     primaryCta: 'Начать практику',
-    heroTitle: 'Глубокое освоение Frontend, React, DOM и Backend',
+    heroTitle: 'Последовательное освоение HTML, CSS, JS, DOM, React и Backend',
     heroSubtitle:
-      '18 уникальных уроков без повторов, интерактивные симуляторы движка браузера, живой редактор кода с автотестами и экзамен уровня Senior.',
+      'Пошаговый справочник тегов и кода от новичка до Senior, 18 глубоких уроков, симуляторы браузера, лаборатория с выбором экрана, AI-поиск и 180 тестов (по 30 в каждом разделе).',
     stats: {
       lessonsLabel: 'Изучено уроков',
       challengesLabel: 'Решено задач',
-      examLabel: 'Точность экзамена',
+      examLabel: 'Точность (180 тестов)',
       xpLabel: 'Опыт инженера',
     },
     theme: {
@@ -219,9 +355,9 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
       dark: 'Тёмная',
     },
     curriculum: {
-      sectionTitle: '01. Инженерный учебник без повторов',
+      sectionTitle: '01. Последовательный учебник и справочник тегов',
       sectionDesc:
-        'Каждый урок раскрывает один конкретный механизм браузера, React или сервера — ясно, точно и с примерами уровня продакшена.',
+        'От первых HTML-тегов до архитектуры React и Backend: простое объяснение каждого элемента, практическое назначение и эталонные примеры.',
       allTracks: 'Все разделы',
       completedTag: 'Изучено',
       mentalModelTitle: 'Ключевая модель работы',
@@ -238,6 +374,12 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
       copyCode: 'Копировать',
       copied: 'Скопировано',
       nextLesson: 'Следующий урок',
+      glossaryTitle: 'Справочник тегов и API (От базы к Senior)',
+      glossaryDesc: 'Последовательное объяснение каждого тега, CSS-свойства, метода JS и паттерна Backend.',
+      stageBeginner: 'Начальный',
+      stageIntermediate: 'Средний',
+      stageAdvanced: 'Продвинутый',
+      updatesTitle: 'Обновления от администратора',
     },
     simulations: {
       sectionTitle: '02. Интерактивные симуляторы браузера',
@@ -255,7 +397,7 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
     codelab: {
       sectionTitle: '03. Живая лаборатория кода',
       sectionDesc:
-        'Редактируйте HTML, CSS и JS в браузере, смотрите результат мгновенно и проверяйте решение встроенными тестами.',
+        'Пишите код, проверяйте результат на экране телефона, планшета или ПК и проходите автотесты.',
       runPreview: 'Обновить превью',
       runTests: 'Запустить тесты',
       showSolution: 'Показать решение',
@@ -268,34 +410,67 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
       solvedTag: 'Решено',
     },
     trainer: {
-      sectionTitle: '04. Экзамен уровня Senior Frontend',
+      sectionTitle: '04. 180 Экзаменационных тестов (по 30 в каждом разделе)',
       sectionDesc:
-        '18 уникальных вопросов с реальных технических собеседований и подробным разбором каждого ответа.',
+        'Строгий режим: каждый ответ блокируется сразу после выбора. При ошибке перевыбрать правильный вариант нельзя.',
       filterAll: 'Все темы',
       questionCount: 'Вопросы',
       scoreLabel: 'Счёт',
-      resetExam: 'Сбросить экзамен',
+      lockedNotice: 'Режим честного экзамена: выбранный ответ нельзя изменить после проверки.',
+      lockedBadge: 'Заблокировано',
       correct: 'Верный ответ',
-      incorrect: 'Ошибка',
-      readinessTitle: 'Готовность по направлениям',
+      incorrect: 'Ошибка — перевыбор заблокирован',
+      readinessTitle: 'Готовность по направлениям (из 30)',
+      downloadsTitle: 'Скачать результаты во всех форматах',
+      downloadJson: 'JSON (.json)',
+      downloadCsv: 'Excel / CSV (.csv)',
+      downloadMd: 'Markdown (.md)',
+      downloadTxt: 'Текст (.txt)',
+      downloadHtml: 'HTML-отчёт (.html)',
+      signInToSave: 'Войдите через Gmail для сохранения результатов в базе.',
     },
-    exportSection: {
-      sectionTitle: '05. Отдельная папка HTML, CSS, JS и деплой на Vercel',
+    search: {
+      sectionTitle: '05. Интеллектуальный поиск по темам (AI)',
       sectionDesc:
-        'В отдельной папке /standalone-html-css-js подготовлена полностью автономная версия сайта на чистых HTML, CSS и JavaScript без сборки.',
-      folderNote: 'Путь папки: /standalone-html-css-js/',
-      downloadFile: 'Скачать файл',
-      copyFile: 'Копировать код',
-      vercelTitle: 'Как быстро опубликовать на Vercel',
-      vercelDesc:
-        'Без вашего токена автоматическая загрузка в личный аккаунт Vercel невозможна, но вы можете развернуть проект за 1 минуту:',
-      vercelSteps: [
-        '1. Скачайте папку /standalone-html-css-js или откройте терминал в корне проекта.',
-        '2. Выполните `npx vercel` или перетащите папку на страницу vercel.com/new.',
-        '3. Vercel мгновенно выдаст рабочий HTTPS-адрес без дополнительной настройки.',
-      ],
+        'Введите любой тег, метод, хук React или тему Backend — мгновенный поиск по учебнику и точное объяснение от ИИ с кодом.',
+      placeholder: 'Например: display: grid, useRef, Promise.allSettled, SSRF, <dialog>...',
+      askAiBtn: 'Объяснить через ИИ',
+      askingBtn: 'ИИ готовит ответ...',
+      localMatchesTitle: 'Совпадения в учебнике и справочнике',
+      aiResultTitle: 'Точный ответ ИИ',
+      takeawaysTitle: 'Ключевые правила',
+      codeExampleTitle: 'Пример кода',
+      noLocalMatches: 'Точных совпадений в локальном списке нет — нажмите кнопку ИИ выше.',
+      errorPrefix: 'Ошибка',
+      suggestionsLabel: 'Популярные запросы',
     },
-    footerNote: 'FrontendCore · На узбекском (новая латиница), русском и английском.',
+    admin: {
+      sectionTitle: '06. Панель Администратора',
+      sectionDesc:
+        'Мониторинг всех вошедших учеников, их активного времени и результатов, а также публикация обновлений контента.',
+      accessDenied: 'Доступ к этой панели разрешён только главному администратору (asusadmin21@gmail.com).',
+      learnersTitle: 'Зарегистрированные пользователи и результаты',
+      refreshBtn: 'Обновить',
+      colLearner: 'Пользователь',
+      colRole: 'Роль',
+      colTime: 'Время',
+      colLessons: 'Уроки',
+      colLabs: 'Код-лаб',
+      colExam: 'Тесты (180)',
+      colActions: 'Действие',
+      resetExamBtn: 'Сбросить тесты',
+      exportAllCsv: 'Выгрузить всех (CSV)',
+      exportAllJson: 'Выгрузить всех (JSON)',
+      publishTitle: 'Опубликовать новое обновление учебника',
+      fieldTrack: 'Раздел',
+      fieldTitle: 'Заголовок темы',
+      fieldSummary: 'Простое и точное объяснение',
+      fieldCode: 'Практический пример кода',
+      publishBtn: 'Опубликовать',
+      publishedListTitle: 'Опубликованные обновления',
+      deleteBtn: 'Удалить',
+    },
+    footerNote: 'FrontendCore · На узбекском (новая латиница), русском и английском · Кроссплатформенно.',
   },
   en: {
     brand: 'FrontendCore',
@@ -303,17 +478,35 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
       curriculum: 'Curriculum',
       simulations: 'Simulations',
       codelab: 'Code Lab',
-      trainer: 'Trainer',
-      export: 'HTML/CSS/JS',
+      trainer: '180 Tests',
+      search: 'AI Search',
+      admin: 'Admin',
+    },
+    auth: {
+      signInGmail: 'Sign in with Gmail',
+      signOut: 'Sign out',
+      signingIn: 'Signing in...',
+      guestNote: 'Sign in with Gmail to save your official scores and export reports',
+      roleAdmin: 'Admin',
+      roleStudent: 'Learner',
+    },
+    workspace: {
+      activeTimer: 'Active Time',
+      deviceLabel: 'Viewport Mode',
+      mobile: 'Mobile',
+      tablet: 'Tablet',
+      desktop: 'Desktop',
+      downloadSourceZip: 'Download Frontent SAYT (.zip)',
+      sourceZipHint: 'Extract into Desktop/Frontent SAYT for the standalone HTML, CSS & JS codebase',
     },
     primaryCta: 'Start Practice',
-    heroTitle: 'Deep Engineering Mastery for Frontend, React, DOM & Backend',
+    heroTitle: 'Sequential Mastery of HTML, CSS, JS, DOM, React & Backend',
     heroSubtitle:
-      '18 non-repetitive engineering lessons, live browser engine simulators, an interactive code sandbox with automated assertions, and a Senior interview trainer.',
+      'Step-by-step tag & API explanations from beginner to Senior, 18 deep engineering lessons, engine simulators, responsive code lab, AI topic search, and 180 locked certification tests (30 per track).',
     stats: {
       lessonsLabel: 'Lessons Mastered',
       challengesLabel: 'Labs Solved',
-      examLabel: 'Exam Accuracy',
+      examLabel: 'Exam Score (180)',
       xpLabel: 'Engineer XP',
     },
     theme: {
@@ -321,9 +514,9 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
       dark: 'Dark',
     },
     curriculum: {
-      sectionTitle: '01. Deep Zero-Repetition Curriculum',
+      sectionTitle: '01. Sequential Curriculum & Tag Reference',
       sectionDesc:
-        'Each lesson isolates one foundational browser, React, or backend mechanism with clear mental models and production code comparisons.',
+        'From fundamental HTML tags to production React and Backend patterns — every construct explained simply with practical comparisons.',
       allTracks: 'All Tracks',
       completedTag: 'Mastered',
       mentalModelTitle: 'Core Mental Model',
@@ -340,6 +533,12 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
       copyCode: 'Copy',
       copied: 'Copied',
       nextLesson: 'Next Lesson',
+      glossaryTitle: 'Tag & API Glossary (Beginner → Senior)',
+      glossaryDesc: 'Sequential W3Schools-style reference showing what each tag, selector, hook, and API does.',
+      stageBeginner: 'Beginner',
+      stageIntermediate: 'Intermediate',
+      stageAdvanced: 'Senior',
+      updatesTitle: 'Admin Curriculum Updates',
     },
     simulations: {
       sectionTitle: '02. Interactive Browser Engine Simulators',
@@ -357,7 +556,7 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
     codelab: {
       sectionTitle: '03. Live Interactive Code Lab',
       sectionDesc:
-        'Write HTML, CSS, and JavaScript directly in the browser, inspect live output, and pass real behavioral test assertions.',
+        'Write HTML, CSS, and JavaScript, test across Mobile/Tablet/Desktop widths, and pass automated behavioral assertions.',
       runPreview: 'Run Preview',
       runTests: 'Run Verification Tests',
       showSolution: 'Show Solution',
@@ -370,33 +569,66 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
       solvedTag: 'Solved',
     },
     trainer: {
-      sectionTitle: '04. Senior Frontend & Backend Exam',
+      sectionTitle: '04. 180 Certification Tests (30 per Track)',
       sectionDesc:
-        '18 distinct architecture questions drawn from senior technical interviews, complete with deep explanations.',
+        'Strict integrity mode: once you select an answer, it locks permanently — incorrect choices cannot be changed afterward.',
       filterAll: 'All Topics',
       questionCount: 'Questions',
       scoreLabel: 'Score',
-      resetExam: 'Reset Exam',
+      lockedNotice: 'Strict exam lock: answers cannot be changed once submitted.',
+      lockedBadge: 'Locked',
       correct: 'Correct',
-      incorrect: 'Incorrect',
-      readinessTitle: 'Readiness by Track',
+      incorrect: 'Incorrect — answer locked',
+      readinessTitle: 'Readiness by Track (out of 30)',
+      downloadsTitle: 'Download Results in All Formats',
+      downloadJson: 'JSON (.json)',
+      downloadCsv: 'Excel / CSV (.csv)',
+      downloadMd: 'Markdown (.md)',
+      downloadTxt: 'Plain Text (.txt)',
+      downloadHtml: 'HTML Report (.html)',
+      signInToSave: 'Sign in with Gmail to save your official test scores.',
     },
-    exportSection: {
-      sectionTitle: '05. Standalone HTML, CSS, JS Folder & Vercel Guide',
+    search: {
+      sectionTitle: '05. AI-Powered Topic Search',
       sectionDesc:
-        'A clean, zero-build pure HTML, CSS, and JavaScript version is provided in the /standalone-html-css-js folder.',
-      folderNote: 'Workspace folder: /standalone-html-css-js/',
-      downloadFile: 'Download File',
-      copyFile: 'Copy Code',
-      vercelTitle: 'Deploy to Vercel in 60 Seconds',
-      vercelDesc:
-        'Direct deployment to your personal Vercel account requires your own authentication token, so deploy either this project or the standalone folder like this:',
-      vercelSteps: [
-        '1. Download the /standalone-html-css-js folder or open a terminal in your project root.',
-        '2. Run `npx vercel` in the terminal or drag the folder directly into vercel.com/new.',
-        '3. Vercel provisions an instant HTTPS deployment with zero extra configuration.',
-      ],
+        'Search any HTML tag, CSS rule, JS method, React hook, or Backend concept — instant curriculum lookup paired with structured AI answers.',
+      placeholder: 'Try: box-sizing, useLayoutEffect, closest(), N+1 query, <details>...',
+      askAiBtn: 'Explain with AI',
+      askingBtn: 'Generating AI answer...',
+      localMatchesTitle: 'Matching Curriculum & Glossary Entries',
+      aiResultTitle: 'Structured AI Explanation',
+      takeawaysTitle: 'Practical Takeaways',
+      codeExampleTitle: 'Code Example',
+      noLocalMatches: 'No exact local match found — click Explain with AI above for a full breakdown.',
+      errorPrefix: 'Error',
+      suggestionsLabel: 'Quick topics',
     },
-    footerNote: 'FrontendCore · Available in New Uzbek Latin, Russian, and English.',
+    admin: {
+      sectionTitle: '06. Admin Console',
+      sectionDesc:
+        'Monitor all Gmail-registered learners, view active study time and exam scores, and publish curriculum updates exclusively as Admin.',
+      accessDenied: 'Access restricted to the verified Admin account (asusadmin21@gmail.com).',
+      learnersTitle: 'Registered Learners & Live Results',
+      refreshBtn: 'Refresh',
+      colLearner: 'Learner',
+      colRole: 'Role',
+      colTime: 'Active Time',
+      colLessons: 'Lessons',
+      colLabs: 'Labs',
+      colExam: 'Tests (180)',
+      colActions: 'Actions',
+      resetExamBtn: 'Unlock Tests',
+      exportAllCsv: 'Export All CSV',
+      exportAllJson: 'Export All JSON',
+      publishTitle: 'Publish New Curriculum Update',
+      fieldTrack: 'Track',
+      fieldTitle: 'Update Title',
+      fieldSummary: 'Clear Summary',
+      fieldCode: 'Practical Code Snippet',
+      publishBtn: 'Publish Update',
+      publishedListTitle: 'Published Updates',
+      deleteBtn: 'Delete',
+    },
+    footerNote: 'FrontendCore · Available in New Uzbek Latin, Russian, and English · Cross-platform.',
   },
 };

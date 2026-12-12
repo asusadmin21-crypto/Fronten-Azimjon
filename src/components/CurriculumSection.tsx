@@ -1,31 +1,47 @@
 import { useState } from 'react';
-import { Check, Copy, ArrowRight, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Check, Copy, ArrowRight, CheckCircle2, AlertTriangle, BookOpen, Sparkles } from 'lucide-react';
 import { LESSONS, TRACKS } from '../data/curriculum';
+import { W3_GLOSSARY } from '../data/w3Glossary';
 import { UI_STRINGS } from '../data/translations';
+import { CurriculumUpdateDoc } from '../lib/firebase';
 import { Language, TrackId } from '../types/learning';
 
 interface CurriculumSectionProps {
   lang: Language;
   completedLessons: string[];
   onToggleMastered: (lessonId: string) => void;
+  updates?: CurriculumUpdateDoc[];
 }
 
 export function CurriculumSection({
   lang,
   completedLessons,
   onToggleMastered,
+  updates = [],
 }: CurriculumSectionProps) {
   const t = UI_STRINGS[lang].curriculum;
   const [selectedTrack, setSelectedTrack] = useState<'all' | TrackId>('all');
   const [activeLessonId, setActiveLessonId] = useState<string>(LESSONS[0].id);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [checkSubmitted, setCheckSubmitted] = useState(false);
-  const [copiedType, setCopiedType] = useState<'trap' | 'prod' | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [glossaryStageFilter, setGlossaryStageFilter] = useState<'all' | 'beginner' | 'intermediate' | 'advanced'>('all');
 
   const filteredLessons =
     selectedTrack === 'all'
       ? LESSONS
       : LESSONS.filter((lesson) => lesson.trackId === selectedTrack);
+
+  const filteredGlossary = W3_GLOSSARY.filter((item) => {
+    const trackMatch = selectedTrack === 'all' || item.trackId === selectedTrack;
+    const stageMatch = glossaryStageFilter === 'all' || item.stage === glossaryStageFilter;
+    return trackMatch && stageMatch;
+  });
+
+  const filteredUpdates =
+    selectedTrack === 'all'
+      ? updates
+      : updates.filter((u) => u.trackId === selectedTrack);
 
   const activeLesson =
     filteredLessons.find((l) => l.id === activeLessonId) ?? filteredLessons[0];
@@ -37,7 +53,7 @@ export function CurriculumSection({
     setActiveLessonId(id);
     setSelectedOption(null);
     setCheckSubmitted(false);
-    setCopiedType(null);
+    setCopiedId(null);
   };
 
   const handleSelectTrack = (track: 'all' | TrackId) => {
@@ -56,11 +72,11 @@ export function CurriculumSection({
     }
   };
 
-  const handleCopy = async (code: string, kind: 'trap' | 'prod') => {
+  const handleCopy = async (code: string, id: string) => {
     try {
       await navigator.clipboard.writeText(code);
-      setCopiedType(kind);
-      setTimeout(() => setCopiedType(null), 1500);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 1500);
     } catch {
       // Clipboard blocked in restricted context
     }
@@ -265,8 +281,8 @@ export function CurriculumSection({
                     onClick={() => handleCopy(activeLesson.antiPatternCode, 'trap')}
                     className="text-rose-200 hover:text-white flex items-center gap-1 shrink-0 cursor-pointer"
                   >
-                    {copiedType === 'trap' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedType === 'trap' ? t.copied : t.copyCode}</span>
+                    {copiedId === 'trap' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedId === 'trap' ? t.copied : t.copyCode}</span>
                   </button>
                 </div>
                 <pre className="p-3.5 text-xs font-mono leading-relaxed overflow-x-auto text-slate-200">
@@ -285,8 +301,8 @@ export function CurriculumSection({
                     onClick={() => handleCopy(activeLesson.productionCode, 'prod')}
                     className="text-emerald-200 hover:text-white flex items-center gap-1 shrink-0 cursor-pointer"
                   >
-                    {copiedType === 'prod' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedType === 'prod' ? t.copied : t.copyCode}</span>
+                    {copiedId === 'prod' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedId === 'prod' ? t.copied : t.copyCode}</span>
                   </button>
                 </div>
                 <pre className="p-3.5 text-xs font-mono leading-relaxed overflow-x-auto text-slate-200">
@@ -390,6 +406,129 @@ export function CurriculumSection({
             )}
           </div>
         </article>
+      </div>
+
+      {/* Admin Published Updates (shown when Admin has added topics) */}
+      {filteredUpdates.length > 0 && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+            <h3 className="text-lg font-bold text-slate-900 dark:text-slate-50">
+              {t.updatesTitle}
+            </h3>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {filteredUpdates.map((upd) => {
+              const trackMeta = TRACKS.find((tr) => tr.id === upd.trackId);
+              return (
+                <div
+                  key={upd.id}
+                  className="bg-white dark:bg-slate-900 border border-sky-200 dark:border-sky-900/70 rounded-xl p-5 space-y-3"
+                >
+                  <div className="text-xs font-medium text-sky-700 dark:text-sky-400">
+                    {trackMeta?.focusArea[lang] ?? upd.trackId}
+                  </div>
+                  <h4 className="text-base font-bold text-slate-900 dark:text-slate-50">
+                    {upd.title}
+                  </h4>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {upd.summary}
+                  </p>
+                  {upd.codeExample && (
+                    <pre className="p-3 rounded-lg bg-slate-950 text-slate-100 text-xs font-mono overflow-x-auto leading-relaxed">
+                      <code>{upd.codeExample}</code>
+                    </pre>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Sequential W3Schools-Style Tag & API Glossary */}
+      <div className="space-y-5 pt-4 border-t border-slate-200 dark:border-slate-800">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1 max-w-2xl">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-slate-50">
+              <BookOpen className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+              <h3 className="text-xl font-bold">{t.glossaryTitle}</h3>
+            </div>
+            <p className="text-sm text-slate-600 dark:text-slate-300">{t.glossaryDesc}</p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-lg border border-slate-200 dark:border-slate-700/70">
+            {(
+              [
+                { id: 'all', label: t.allTracks },
+                { id: 'beginner', label: t.stageBeginner },
+                { id: 'intermediate', label: t.stageIntermediate },
+                { id: 'advanced', label: t.stageAdvanced },
+              ] as const
+            ).map((st) => (
+              <button
+                key={st.id}
+                type="button"
+                onClick={() => setGlossaryStageFilter(st.id)}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  glossaryStageFilter === st.id
+                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {st.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {filteredGlossary.map((item) => {
+            const trackMeta = TRACKS.find((tr) => tr.id === item.trackId);
+            const stageLabel =
+              item.stage === 'beginner'
+                ? t.stageBeginner
+                : item.stage === 'intermediate'
+                ? t.stageIntermediate
+                : t.stageAdvanced;
+            return (
+              <div
+                key={item.id}
+                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between gap-3"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <span>
+                      {trackMeta?.focusArea[lang]} · {stageLabel}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(item.example, item.id)}
+                      className="inline-flex items-center gap-1 text-sky-700 dark:text-sky-400 hover:underline cursor-pointer shrink-0"
+                    >
+                      {copiedId === item.id ? (
+                        <Check className="w-3.5 h-3.5" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                      <span>{copiedId === item.id ? t.copied : t.copyCode}</span>
+                    </button>
+                  </div>
+                  <h4 className="font-mono text-sm font-bold text-slate-900 dark:text-slate-50">
+                    {item.syntax}
+                  </h4>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {item.purpose[lang]}
+                  </p>
+                </div>
+
+                <pre className="p-3 rounded-lg bg-slate-950 text-slate-100 text-xs font-mono overflow-x-auto leading-relaxed">
+                  <code>{item.example}</code>
+                </pre>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
