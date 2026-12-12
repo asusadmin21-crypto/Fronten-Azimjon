@@ -1,21 +1,65 @@
 <!doctype html>
 <html lang="uz">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FrontendCore Mastery — Frontend, React, DOM &amp; Backend</title>
-    <meta name="description" content="Deep interactive training platform for Frontend, DOM, React, and Backend engineering in Uzbek, Russian, and English." />
-    <meta property="og:title" content="FrontendCore Mastery — Frontend, React, DOM &amp; Backend" />
-    <meta property="og:description" content="Deep interactive training platform for Frontend, DOM, React, and Backend engineering in Uzbek, Russian, and English." />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FrontendCore — HTML, CSS, JS Standalone</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="#top" class="brand">FrontendCore</a>
+    <nav class="nav">
+      <a href="#lessons" data-i18n="navLessons">Darslik</a>
+      <a href="#sandbox" data-i18n="navSandbox">DOM Lab</a>
+      <a href="#quiz" data-i18n="navQuiz">Sinov</a>
+    </nav>
+    <button id="theme-btn" class="primary-btn" type="button">Qorong‘i</button>
+  </header>
 
+  <main id="top" class="container">
+    <section class="hero">
+      <div class="toolbar">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="uz">O‘zbekcha</button>
+          <button type="button" class="lang-btn" data-lang="ru">Русский</button>
+          <button type="button" class="lang-btn" data-lang="en">English</button>
+        </div>
+        <span id="progress-text" class="meta">0 / 6</span>
+      </div>
+      <h1 data-i18n="heroTitle">Frontend, React, DOM va Backendni chuqur o‘rganish</h1>
+      <p data-i18n="heroSub">Takrorlanmaydigan darslar, jonli DOM hodisa sinovi va amaliy bilim tekshiruvi — sof HTML, CSS va JavaScriptda.</p>
+    </section>
+
+    <section id="lessons" class="section">
+      <h2 data-i18n="lessonsHeading">01. Asosiy muhandislik darslari</h2>
+      <div class="filter-row" id="track-filters"></div>
+      <div id="lesson-grid" class="grid"></div>
+    </section>
+
+    <section id="sandbox" class="section">
+      <h2 data-i18n="sandboxHeading">02. Jonli DOM Delegation sinovi</h2>
+      <div class="sandbox-card">
+        <p data-i18n="sandboxDesc">Quyidagi ro‘yxatda bitta delegatsiyalangan click listener ishlaydi. Elementni bosing va target hamda currentTarget farqini ko‘ring:</p>
+        <ul id="demo-list" class="demo-list">
+          <li><span>1. Critical Rendering Path</span><button type="button" data-action="toggle">Toggle</button></li>
+          <li><span>2. Event Loop Microtasks</span><button type="button" data-action="toggle">Toggle</button></li>
+          <li><span>3. React Fiber Reconciliation</span><button type="button" data-action="toggle">Toggle</button></li>
+        </ul>
+        <pre id="dom-log" class="code-box">&gt; Click any Toggle button...</pre>
+      </div>
+    </section>
+
+    <section id="quiz" class="section">
+      <h2 data-i18n="quizHeading">03. Bilimni tekshirish</h2>
+      <div id="quiz-list" class="grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p data-i18n="footerText">FrontendCore · Sof HTML, CSS va JS versiyasi</p>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
