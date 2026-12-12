@@ -46,7 +46,7 @@ async function startServer() {
       }
 
       const response = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.5-flash-lite',
         contents: rawQuery,
         config: {
           systemInstruction: `You are a helpful, universal AI assistant. Answer ANY question on ANY topic clearly, accurately, and politely (programming, science, history, math, daily life, language, business, or any other subject). ${LANG_INSTRUCTIONS[lang]} Return JSON with: 1) title: short clear title of the topic, 2) summary: clear, direct explanation answering the question, 3) practicalPoints: 2 to 4 useful key facts, rules, or tips, 4) codeExample: if the question involves programming, math formula, or a structured example, provide a clean example; otherwise return an empty string "".`,
