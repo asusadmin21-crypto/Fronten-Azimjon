@@ -4,7 +4,18 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="bb331534-7f55-4183-9873-1c5511065f73" name="Changes" comment="Frontent sayt" />
+    <list default="true" id="bb331534-7f55-4183-9873-1c5511065f73" name="Changes" comment="Frontent sayti">
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/App.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/CodeLabSection.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/CodeLabSection.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/CurriculumSection.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/CurriculumSection.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/MasteryTrainerSection.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/MasteryTrainerSection.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/data/challenges.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/data/challenges.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/data/translations.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/data/translations.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/types/learning.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/types/learning.ts" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -13,37 +24,40 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
-  "lastFilter": {
-    "state": "OPEN",
-    "assignee": "asusadmin21-crypto"
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;asusadmin21-crypto&quot;
   }
-}]]></component>
-  <component name="GithubPullRequestsUISettings"><![CDATA[{
-  "selectedUrlAndAccountId": {
-    "url": "https://github.com/asusadmin21-crypto/Fronten-Azimjon.git",
-    "accountId": "5b3c01cc-b16e-4a5b-a496-ed2f736349fe"
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/asusadmin21-crypto/Fronten-Azimjon.git&quot;,
+    &quot;accountId&quot;: &quot;5b3c01cc-b16e-4a5b-a496-ed2f736349fe&quot;
   }
-}]]></component>
+}</component>
+  <component name="HarnessApiProjectSettings">
+    <option name="approvalMode" value="manual" />
+  </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0" />
-      <entry key="S5" value="1.0" />
-      <entry key="S10" value="1.0000000000008313" />
-      <entry key="S30" value="1.0006092666422408" />
-      <entry key="S60" value="1.1055847253950262" />
-      <entry key="M2" value="2.4086097272060947" />
-      <entry key="M5" value="7.701122744439069" />
-      <entry key="M10" value="12.280879761131906" />
-      <entry key="M15" value="14.421126053691165" />
-      <entry key="M30" value="16.968314873383683" />
-      <entry key="H1" value="18.418200368478885" />
-      <entry key="H2" value="19.191883834739695" />
-      <entry key="H4" value="19.59154343033427" />
-      <entry key="D1" value="19.931304822750622" />
-      <entry key="W1" value="19.990171134210023" />
+      <entry key="MS100" value="1.3360222926150245" />
+      <entry key="MS500" value="2.6077686264778874" />
+      <entry key="S2" value="4.539773182738781" />
+      <entry key="S5" value="6.475141903133059" />
+      <entry key="S10" value="7.839034398687399" />
+      <entry key="S30" value="9.206171366512395" />
+      <entry key="S60" value="9.875539807556756" />
+      <entry key="M2" value="11.088199959036857" />
+      <entry key="M5" value="15.846232178535978" />
+      <entry key="M10" value="20.924497307349718" />
+      <entry key="M15" value="23.545489981621937" />
+      <entry key="M30" value="26.84381296505624" />
+      <entry key="H1" value="28.80163424185752" />
+      <entry key="H2" value="29.86894453282366" />
+      <entry key="H4" value="30.42626663939612" />
+      <entry key="D1" value="30.903217366344442" />
+      <entry key="W1" value="30.986145216953854" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -65,23 +79,23 @@
       <entry key="W1" value="0.0" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.0016090453096066E-79" />
-      <entry key="MS500" value="1.5854028975027132E-16" />
-      <entry key="S2" value="1.122108654308369E-4" />
-      <entry key="S5" value="0.026303525696373006" />
-      <entry key="S10" value="0.16218361722640776" />
-      <entry key="S30" value="0.5459506764428054" />
-      <entry key="S60" value="0.8439995668287245" />
-      <entry key="M2" value="2.2675650768965196" />
-      <entry key="M5" value="7.641549427729744" />
-      <entry key="M10" value="12.25039435252301" />
-      <entry key="M15" value="14.400623298267943" />
-      <entry key="M30" value="16.957966117931157" />
-      <entry key="H1" value="18.412999966537107" />
-      <entry key="H2" value="19.189276896404586" />
-      <entry key="H4" value="19.59023824646664" />
-      <entry key="D1" value="19.931087051306385" />
-      <entry key="W1" value="19.99014001807158" />
+      <entry key="MS100" value="1.3085273144085985" />
+      <entry key="MS500" value="2.5967887229888307" />
+      <entry key="S2" value="4.532699668385666" />
+      <entry key="S5" value="6.469129783059521" />
+      <entry key="S10" value="7.834755805316159" />
+      <entry key="S30" value="9.194372282201611" />
+      <entry key="S60" value="9.835826636203313" />
+      <entry key="M2" value="11.03338368724654" />
+      <entry key="M5" value="15.805323054405198" />
+      <entry key="M10" value="20.89917729546888" />
+      <entry key="M15" value="23.527345926706552" />
+      <entry key="M30" value="26.834054818336003" />
+      <entry key="H1" value="28.796572533990503" />
+      <entry key="H2" value="29.866366538452244" />
+      <entry key="H4" value="30.424965665558926" />
+      <entry key="D1" value="30.90299885738474" />
+      <entry key="W1" value="30.986113960027577" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -97,6 +111,7 @@
   "keyToString": {
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "git-widget-placeholder": "main",
     "ignore.virus.scanning.warn.message": "true",
@@ -108,7 +123,7 @@
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
     "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
-    "ts.external.directory.path": "C:\\Program Files\\JetBrains\\WebStorm 2026.3.0.1\\plugins\\javascript-plugin\\jsLanguageServicesImpl\\external"
+    "ts.external.directory.path": "C:\\Users\\user\\AppData\\Local\\JetBrains\\WebStorm2026.3\\ts-go-native-preview\\v7.1.0-dev.jetbrains.20261121.1\\node_modules\\@typescript\\typescript-win32-x64\\lib"
   }
 }]]></component>
   <component name="RunManager">
@@ -193,6 +208,7 @@
       <workItem from="1797049416410" duration="515000" />
       <workItem from="1797049948892" duration="338000" />
       <workItem from="1797050701436" duration="3385000" />
+      <workItem from="1797056406490" duration="4486000" />
     </task>
     <task id="LOCAL-00001" summary="Frontent sayt">
       <option name="closed" value="true" />
@@ -210,6 +226,7 @@
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="Frontent sayt" />
-    <option name="LAST_COMMIT_MESSAGE" value="Frontent sayt" />
+    <MESSAGE value="Frontent sayti" />
+    <option name="LAST_COMMIT_MESSAGE" value="Frontent sayti" />
   </component>
 </project>
