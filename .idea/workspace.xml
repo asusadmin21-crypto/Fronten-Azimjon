@@ -4,18 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="bb331534-7f55-4183-9873-1c5511065f73" name="Changes" comment="Frontent sayti">
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/App.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/CodeLabSection.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/CodeLabSection.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/CurriculumSection.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/CurriculumSection.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/MasteryTrainerSection.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/MasteryTrainerSection.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/data/challenges.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/data/challenges.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/data/translations.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/data/translations.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/types/learning.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/types/learning.ts" afterDir="false" />
-    </list>
+    <list default="true" id="bb331534-7f55-4183-9873-1c5511065f73" name="Changes" comment="Frontent sayti" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -107,25 +96,25 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "git-widget-placeholder": "main",
-    "ignore.virus.scanning.warn.message": "true",
-    "javascript.preferred.runtime.type.id": "node",
-    "last_opened_file_path": "C:/Users/user/OneDrive/Desktop/Frontent SAYT",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
-    "ts.external.directory.path": "C:\\Users\\user\\AppData\\Local\\JetBrains\\WebStorm2026.3\\ts-go-native-preview\\v7.1.0-dev.jetbrains.20261121.1\\node_modules\\@typescript\\typescript-win32-x64\\lib"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;javascript.preferred.runtime.type.id&quot;: &quot;node&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/user/OneDrive/Desktop/Frontent SAYT&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\user\\AppData\\Local\\JetBrains\\WebStorm2026.3\\ts-go-native-preview\\v7.1.0-dev.jetbrains.20261121.1\\node_modules\\@typescript\\typescript-win32-x64\\lib&quot;
   }
-}]]></component>
+}</component>
   <component name="RunManager">
     <configuration default="true" type="PythonConfigurationType" factoryName="Python">
       <module name="Azimjon Frontent" />
@@ -209,6 +198,7 @@
       <workItem from="1797049948892" duration="338000" />
       <workItem from="1797050701436" duration="3385000" />
       <workItem from="1797056406490" duration="4486000" />
+      <workItem from="1797061587612" duration="395000" />
     </task>
     <task id="LOCAL-00001" summary="Frontent sayt">
       <option name="closed" value="true" />
@@ -218,7 +208,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797053653946</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="Frontent sayti">
+      <option name="closed" value="true" />
+      <created>1797061632799</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1797061632799</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
