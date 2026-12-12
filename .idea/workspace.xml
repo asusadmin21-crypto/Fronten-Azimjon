@@ -5,15 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="bb331534-7f55-4183-9873-1c5511065f73" name="Changes" comment="Frontent sayti">
-      <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/App.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/CodeLabSection.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/CodeLabSection.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/CurriculumSection.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/CurriculumSection.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/MasteryTrainerSection.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/MasteryTrainerSection.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/data/challenges.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/data/challenges.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/data/translations.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/data/translations.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/types/learning.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/types/learning.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/package-lock.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -29,12 +21,12 @@
     &quot;assignee&quot;: &quot;asusadmin21-crypto&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/asusadmin21-crypto/Fronten-Azimjon.git&quot;,
-    &quot;accountId&quot;: &quot;5b3c01cc-b16e-4a5b-a496-ed2f736349fe&quot;
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/asusadmin21-crypto/Fronten-Azimjon.git",
+    "accountId": "ac080742-a248-4d31-b8c4-90dd51f9540c"
   }
-}</component>
+}]]></component>
   <component name="HarnessApiProjectSettings">
     <option name="approvalMode" value="manual" />
   </component>
@@ -125,6 +117,14 @@
     &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\user\\AppData\\Local\\JetBrains\\WebStorm2026.3\\ts-go-native-preview\\v7.1.0-dev.jetbrains.20261121.1\\node_modules\\@typescript\\typescript-win32-x64\\lib&quot;
   }
 }</component>
+  <component name="ReactDesignerToolWindowState">
+    <option name="myId2Visible">
+      <map>
+        <entry key="com.intellij.reactbuddy.reactComponents" value="false" />
+        <entry key="com.intellij.reactbuddy.reactInspector" value="false" />
+      </map>
+    </option>
+  </component>
   <component name="RunManager">
     <configuration default="true" type="PythonConfigurationType" factoryName="Python">
       <module name="Azimjon Frontent" />
@@ -193,7 +193,7 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-js-predefined-d6986cc7102b-9f26556bf277-JavaScript-WS-263.8311.213" />
+        <option value="bundled-js-predefined-d6986cc7102b-56aff7b04f6f-JavaScript-WS-263.7307.348" />
       </set>
     </attachedChunks>
   </component>
@@ -210,6 +210,7 @@
       <workItem from="1797056406490" duration="4486000" />
       <workItem from="1797061587612" duration="2126000" />
       <workItem from="1797063872890" duration="663000" />
+      <workItem from="1797094626973" duration="614000" />
     </task>
     <task id="LOCAL-00001" summary="Frontent sayt">
       <option name="closed" value="true" />
