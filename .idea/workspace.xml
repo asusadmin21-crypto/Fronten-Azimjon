@@ -5,7 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="bb331534-7f55-4183-9873-1c5511065f73" name="Changes" comment="Frontent sayti">
-      <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/server.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/vite.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/vite.config.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -21,12 +24,12 @@
     &quot;assignee&quot;: &quot;asusadmin21-crypto&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings"><![CDATA[{
-  "selectedUrlAndAccountId": {
-    "url": "https://github.com/asusadmin21-crypto/Fronten-Azimjon.git",
-    "accountId": "ac080742-a248-4d31-b8c4-90dd51f9540c"
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/asusadmin21-crypto/Fronten-Azimjon.git&quot;,
+    &quot;accountId&quot;: &quot;ac080742-a248-4d31-b8c4-90dd51f9540c&quot;
   }
-}]]></component>
+}</component>
   <component name="HarnessApiProjectSettings">
     <option name="approvalMode" value="manual" />
   </component>
@@ -114,7 +117,7 @@
     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
     &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\user\\AppData\\Local\\JetBrains\\WebStorm2026.3\\ts-go-native-preview\\v7.1.0-dev.jetbrains.20261121.1\\node_modules\\@typescript\\typescript-win32-x64\\lib&quot;
+    &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\MUHAMMADZIYO\\AppData\\Local\\JetBrains\\WebStorm2026.3\\ts-go-native-preview\\v7.1.0-dev.jetbrains.20261006.2\\node_modules\\@typescript\\typescript-win32-x64\\lib&quot;
   }
 }</component>
   <component name="ReactDesignerToolWindowState">
@@ -122,6 +125,7 @@
       <map>
         <entry key="com.intellij.reactbuddy.reactComponents" value="false" />
         <entry key="com.intellij.reactbuddy.reactInspector" value="false" />
+        <entry key="com.intellij.reactbuddy.storybook" value="false" />
       </map>
     </option>
   </component>
@@ -211,6 +215,8 @@
       <workItem from="1797061587612" duration="2126000" />
       <workItem from="1797063872890" duration="663000" />
       <workItem from="1797094626973" duration="614000" />
+      <workItem from="1797095530603" duration="2388000" />
+      <workItem from="1797098054677" duration="350000" />
     </task>
     <task id="LOCAL-00001" summary="Frontent sayt">
       <option name="closed" value="true" />
@@ -236,7 +242,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797063905335</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="Frontent sayti">
+      <option name="closed" value="true" />
+      <created>1797095736266</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1797095736266</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

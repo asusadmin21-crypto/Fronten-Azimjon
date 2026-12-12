@@ -12,17 +12,12 @@ const PORT = Number(process.env.PORT) || 3000;
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
-  httpOptions: {
-    headers: {
-      'User-Agent': 'aistudio-build',
-    },
-  },
 });
 
 const LANG_INSTRUCTIONS: Record<'uz' | 'ru' | 'en', string> = {
-  uz: "Javobni faqat zamonaviy O'zbek lotin alifbosida (o', g', sh, ch, ' belgilarini to'g'ri qo'llab), juda sodda, aniq va amaliy tilda yozing.",
-  ru: 'Отвечайте строго на русском языке — просто, точно, структурированно и с практическим примером.',
-  en: 'Respond in clear, concise, practical English with accurate engineering terminology.',
+  uz: "Javobni faqat zamonaviy O'zbek lotin alifbosida (o', g', sh, ch, ' belgilarini to'g'ri qo'llab), juda sodda, tushunarli va aniq tilda yozing.",
+  ru: 'Отвечайте на русском языке — просто, понятно, точно и структурированно.',
+  en: 'Respond in clear, simple, accurate English.',
 };
 
 async function startServer() {
@@ -36,46 +31,36 @@ async function startServer() {
       const lang: 'uz' | 'ru' | 'en' =
         body?.lang === 'ru' || body?.lang === 'en' ? body.lang : 'uz';
 
-      if (!rawQuery || rawQuery.length > 300) {
+      if (!rawQuery || rawQuery.length > 500) {
         res.status(400).json({
-          error: 'Query must be a non-empty string up to 300 characters.',
+          error: 'Savol matni 1 tadan 500 tagacha belgi bo‘lishi kerak.',
         });
         return;
       }
 
       if (!process.env.GEMINI_API_KEY) {
         res.status(503).json({
-          error: 'GEMINI_API_KEY is not configured on the server.',
+          error: 'Serverda GEMINI_API_KEY sozlanmagan.',
         });
         return;
       }
 
       const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
-        contents: `Explain this web development topic clearly (HTML, CSS, JavaScript, DOM, React, or Backend): "${rawQuery}"`,
+        model: 'gemini-2.5-flash',
+        contents: rawQuery,
         config: {
-          systemInstruction: `You are an expert Frontend, React, DOM, and Backend instructor in the style of W3Schools + Senior Engineering clarity. ${LANG_INSTRUCTIONS[lang]} Give: 1) a simple, crystal-clear explanation of how it works and why it exists, 2) a short runnable/clean code example, and 3) 2-3 practical key takeaways.`,
+          systemInstruction: `You are a helpful, universal AI assistant. Answer ANY question on ANY topic clearly, accurately, and politely (programming, science, history, math, daily life, language, business, or any other subject). ${LANG_INSTRUCTIONS[lang]} Return JSON with: 1) title: short clear title of the topic, 2) summary: clear, direct explanation answering the question, 3) practicalPoints: 2 to 4 useful key facts, rules, or tips, 4) codeExample: if the question involves programming, math formula, or a structured example, provide a clean example; otherwise return an empty string "".`,
           responseMimeType: 'application/json',
           responseSchema: {
             type: Type.OBJECT,
             properties: {
-              title: {
-                type: Type.STRING,
-                description: 'Short clear title of the searched concept or tag.',
-              },
-              summary: {
-                type: Type.STRING,
-                description: 'Simple, clear 2-3 sentence explanation of what it is and its purpose.',
-              },
+              title: { type: Type.STRING },
+              summary: { type: Type.STRING },
               practicalPoints: {
                 type: Type.ARRAY,
                 items: { type: Type.STRING },
-                description: '2 to 4 concise, practical rules or use-cases.',
               },
-              codeExample: {
-                type: Type.STRING,
-                description: 'Clean, minimal code example demonstrating the concept.',
-              },
+              codeExample: { type: Type.STRING },
             },
             required: ['title', 'summary', 'practicalPoints', 'codeExample'],
           },
@@ -84,19 +69,14 @@ async function startServer() {
 
       const rawText = (response.text ?? '').trim();
       if (!rawText) {
-        res.status(502).json({ error: 'Empty response from AI service.' });
+        res.status(502).json({ error: 'AI xizmatidan bo‘sh javob keldi.' });
         return;
       }
 
-      const parsed = JSON.parse(rawText) as {
-        title: string;
-        summary: string;
-        practicalPoints: string[];
-        codeExample: string;
-      };
-      res.json(parsed);
+      res.json(JSON.parse(rawText));
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'AI search failed.';
+      const message = err instanceof Error ? err.message : 'AI so‘rovida xatolik yuz berdi.';
+      console.error('AI search error:', err);
       res.status(500).json({ error: message });
     }
   });
