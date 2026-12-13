@@ -29,7 +29,7 @@ import { ExtraPracticeTab, ExtraPracticeTools } from './ExtraPracticeTools';
 
 interface AcademyHandbookSectionProps {
   lang: Language;
-  onAskAi?: (query: string, context: string) => void;
+  openHandbookAi?: (query: string, context: string) => void;
 }
 
 type SubTab =
@@ -229,26 +229,70 @@ function readCompletedTasks(): string[] {
 
 
 function buildHandbookAiReply(question: string, context: string): string {
-  const text = (question + '\n' + context).toLowerCase();
-  const points: string[] = [];
-  if (text.includes('filter') || text.includes('map') || text.includes('slice') || text.includes('join')) {
-    points.push('• .filter() shartga mos elementlarni tanlaydi, .map() yangi ko‘rinishga o‘tkazadi, .slice() kesib oladi, .join() matnga birlashtiradi.');
+  const qLower = question.toLowerCase();
+  const cLower = context.toLowerCase();
+  const combined = qLower + '\n' + cLower;
+  const sections: string[] = [];
+
+  sections.push('📌 SAVOL: ' + question);
+
+  if (combined.includes('push') || combined.includes('pop') || combined.includes('unshift') || combined.includes('shift')) {
+    sections.push(
+      '\n💡 TUSHUNTIRISH (Massiv bosh/oxiri metodlari):\n' +
+      '• push(x) — massiv OXIRIGA element qo‘shadi va yangi uzunlikni qaytaradi.\n' +
+      '• pop() — massiv OXIRIDAGI elementni olib tashlaydi.\n' +
+      '• unshift(x) — massiv BOSHIGA element qo‘shadi (indekslar siljiydi).\n' +
+      '• shift() — massiv BOSHIDAGI elementni olib tashlaydi.\n' +
+      '⚠️ Eslatma: Bu 4 ta metod asl massivni o‘zgartiradi (mutate qiladi).'
+    );
+  } else if (combined.includes('filter') || combined.includes('map') || combined.includes('slice') || combined.includes('join')) {
+    sections.push(
+      '\n💡 TUSHUNTIRISH (Massivni qayta ishlash metodlari):\n' +
+      '• filter(fn) — shartga mos (true) elementlardan YANGI massiv tuzadi.\n' +
+      '• map(fn) — har bir elementni o‘zgartirib, xuddi shu uzunlikdagi YANGI massiv qaytaradi.\n' +
+      '• slice(start, end) — asl massivni buzmasdan ko‘rsatilgan oraliqni kesib oladi.\n' +
+      '• join(sep) — massiv elementlarini bitta matnga (string) birlashtiradi.'
+    );
+  } else if (combined.includes('===') || combined.includes('==')) {
+    sections.push(
+      '\n💡 TUSHUNTIRISH (=== va == farqi):\n' +
+      '• === (qat’iy tenglik) — ham qiymatni, ham ma’lumot turini (typeof) tekshiradi: "7" === 7 -> false.\n' +
+      '• == (bo‘sh tenglik) — turlarni avtomatik o‘zgartirib solishtiradi: "7" == 7 -> true (kutilmagan xatolarga olib keladi).\n' +
+      '✅ Qoida: Har doim === ishlating!'
+    );
+  } else if (combined.includes('localstorage') || combined.includes('json')) {
+    sections.push(
+      '\n💡 TUSHUNTIRISH (localStorage va JSON):\n' +
+      '• localStorage faqat matn (string) saqlaydi.\n' +
+      '• Saqlashda: localStorage.setItem("kalit", JSON.stringify(malumot))\n' +
+      '• O‘qishda: try { JSON.parse(raw) } catch { fallback } — noto‘g‘ri matn kelsa sahifa qulamasligi uchun.'
+    );
+  } else if (combined.includes('box-sizing') || combined.includes('border-box') || combined.includes('ul') || combined.includes('semantik')) {
+    sections.push(
+      '\n💡 TUSHUNTIRISH (Semantik HTML va CSS box-sizing):\n' +
+      '• Menyularni <ul><li><a href="...">...</a></li></ul> tartibida yozing (<a> ichiga <li> qo‘ymang).\n' +
+      '• box-sizing: border-box berilsa, padding va border elementning umumiy width/height o‘lchamini kattalashtirib yubormaydi.'
+    );
+  } else if (combined.includes('fetch') || combined.includes('async') || combined.includes('await')) {
+    sections.push(
+      '\n💡 TUSHUNTIRISH (Xavfsiz Fetch API):\n' +
+      '• Server 404 yoki 500 qaytarsa ham fetch() xato otmaydi — shuning uchun albatta if (!res.ok) tekshiring.\n' +
+      '• Javob JSON ekaniga ishonch hosil qilish va tarmoq uzilishini ushlash uchun try / catch ishlating.'
+    );
+  } else {
+    sections.push(
+      '\n💡 AMALIY TAHLIL:\n' +
+      '1. Kiruvchi ma’lumotlar (input, state yoki API javobi) kutilgan turda ekanini tekshiring.\n' +
+      '2. Kodni kichik bosqichlarga bo‘lib, har bir natijani console.log() yoki Jonli Sinov oynasida ko‘ring.\n' +
+      '3. Yuqoridagi tezkor tugmalardan birini bosib aniqroq misol yoki tekshiruv so‘rashingiz mumkin.'
+    );
   }
-  if (text.includes('localstorage') || text.includes('json')) {
-    points.push('• localStorage ga saqlashda JSON.stringify(), o‘qishda esa try/catch ichida JSON.parse() ishlating.');
+
+  if (context && context.trim().length > 0 && context !== 'Amaliy Markaz bo‘limi konteksti') {
+    sections.push('\n🧩 TANLANGAN KOD / KONTEKST:\n' + context.trim());
   }
-  if (text.includes('===') || text.includes('==')) {
-    points.push('• Har doim === (qat’iy tenglik) ishlating — tipni o‘zgartirmaydi.');
-  }
-  if (points.length === 0) {
-    points.push('• Avval maqsad va kiruvchi qiymatlarni aniqlang, keyin kodni kichik qismlarga bo‘lib konsol yoki ekranda tekshiring.');
-  }
-  return [
-    'Ustoz AI (Amaliy Markaz ichida — AI Qidiruvga chiqmasdan):',
-    ...points,
-    '',
-    'Kontekst qisqacha qabul qilindi. Qo‘shimcha savol bo‘lsa yuqoridagi maydonga yozib «So‘rash» ni bosing.'
-  ].join('\n');
+
+  return sections.join('\n');
 }
 
 export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
@@ -1237,43 +1281,88 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
           snippetsCount={snippets.length}
           dailyCompletedCount={completedTaskIds.length}
           dailyTotalCount={DAILY_TASKS.length}
-          onAskAi={onAskAi}
+          openHandbookAi={openHandbookAi}
         />
       )}
 
       {inlineHandbookAi.open && (
-        <div className="rounded-2xl border-2 border-indigo-500/40 bg-slate-950 text-slate-100 p-5 space-y-3 shadow-lg">
-          <div className="flex items-center justify-between gap-2">
-            <div className="text-sm font-bold text-indigo-300">{inlineHandbookAi.title}</div>
-            <button
-              type="button"
-              onClick={() => openHandbookAi('Amaliy Markaz savoli', 'Kontekst tafsilotlari')}
-              className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer"
-            >
-              Yopish
-            </button>
+        <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-2xl rounded-2xl border border-indigo-500/40 bg-slate-900 text-slate-100 p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-indigo-300">
+                <Sparkles className="w-4 h-4" />
+                <span>{inlineHandbookAi.title}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInlineHandbookAi((prev) => ({ ...prev, open: false }))}
+                className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
+              >
+                Yopish ✕
+              </button>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                'Qadam-baqadam sodda qilib tushuntirib bering',
+                'Real loyihadan amaliy misol ko‘rsating',
+                'Bu yerda qanday keng tarqalgan xatolar bo‘ladi?',
+                'Intervyuda bu mavzuda qanday javob berish kerak?',
+              ].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() =>
+                    setInlineHandbookAi((prev) => ({
+                      ...prev,
+                      question: preset,
+                      reply: buildHandbookAiReply(preset, prev.context),
+                    }))
+                  }
+                  className="px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-[11px] font-medium text-indigo-200 cursor-pointer"
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={inlineHandbookAi.question}
+                onChange={(e) => setInlineHandbookAi((prev) => ({ ...prev, question: e.target.value }))}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    setInlineHandbookAi((prev) => ({
+                      ...prev,
+                      reply: buildHandbookAiReply(prev.question, prev.context),
+                    }));
+                  }
+                }}
+                placeholder="O‘z savolingizni yozing va So‘rash ni bosing..."
+                className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-slate-100"
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  setInlineHandbookAi((prev) => ({
+                    ...prev,
+                    reply: buildHandbookAiReply(prev.question, prev.context),
+                  }))
+                }
+                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-95 text-white text-xs font-bold cursor-pointer shrink-0"
+              >
+                So‘rash
+              </button>
+            </div>
+
+            <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm whitespace-pre-wrap leading-relaxed text-emerald-200 font-sans">
+              {inlineHandbookAi.reply}
+            </pre>
           </div>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={inlineHandbookAi.question}
-              onChange={(e) => setInlineHandbookAi((prev) => ({ ...prev, question: e.target.value }))}
-              className="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-slate-100"
-            />
-            <button
-              type="button"
-              onClick={() => openHandbookAi('Amaliy Markaz savoli', 'Kontekst tafsilotlari')}
-              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
-            >
-              So‘rash
-            </button>
-          </div>
-          <pre className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-xs whitespace-pre-wrap leading-relaxed text-emerald-200">
-            {inlineHandbookAi.reply}
-          </pre>
         </div>
       )}
-
     </section>
   );
 }
