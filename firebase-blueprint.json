@@ -2,19 +2,22 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "Learner account synced via Gmail authentication, tracking progress, study time, and role.",
+      "description": "Authenticated user account (student, teacher, parent, or admin) with progress and role metadata.",
       "type": "object",
       "properties": {
         "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "email": { "type": "string", "maxLength": 200 },
         "displayName": { "type": "string", "maxLength": 120 },
         "photoURL": { "type": "string", "maxLength": 500 },
-        "role": { "type": "string", "enum": ["student", "admin"] },
+        "role": { "type": "string", "enum": ["student", "teacher", "parent", "admin"] },
+        "groupName": { "type": "string", "maxLength": 80 },
+        "teacherEmail": { "type": "string", "maxLength": 200 },
         "studySeconds": { "type": "integer" },
         "completedLessons": { "type": "array" },
         "solvedLabs": { "type": "array" },
         "attemptedCount": { "type": "integer" },
         "correctCount": { "type": "integer" },
+        "dailyPoints": { "type": "integer" },
         "lastActiveAt": { "type": "string", "format": "date-time" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
@@ -29,6 +32,7 @@
         "solvedLabs",
         "attemptedCount",
         "correctCount",
+        "dailyPoints",
         "lastActiveAt",
         "createdAt",
         "updatedAt"
@@ -36,21 +40,290 @@
     },
     "TestAttempt": {
       "title": "TestAttempt",
-      "description": "Immutable per-question test attempt record preventing students from changing wrong answers.",
+      "description": "Immutable per-question test attempt record.",
       "type": "object",
       "properties": {
         "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "questionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "trackId": { "type": "string", "enum": ["html", "css", "javascript", "dom", "react", "backend"] },
+        "trackId": { "type": "string", "enum": ["html", "css", "javascript", "dom", "react", "backend", "custom"] },
         "selectedIndex": { "type": "integer" },
         "isCorrect": { "type": "boolean" },
         "answeredAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "questionId", "trackId", "selectedIndex", "isCorrect", "answeredAt"]
     },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Explicit admin role grant.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "TeacherGrant": {
+      "title": "TeacherGrant",
+      "description": "Admin-managed teacher authorization record keyed by sanitized lowercase email.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "subject": { "type": "string", "maxLength": 120 },
+        "groupNames": { "type": "array" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "email", "fullName", "subject", "groupNames", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "StudentRosterRecord": {
+      "title": "StudentRosterRecord",
+      "description": "Teacher/Admin managed student roster record for attendance, ranking, grades, and parent linking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "studentEmail": { "type": "string", "maxLength": 200 },
+        "groupName": { "type": "string", "maxLength": 80 },
+        "teacherUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherEmail": { "type": "string", "maxLength": 200 },
+        "parentEmail": { "type": "string", "maxLength": 200 },
+        "parentCode": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dailyPoints": { "type": "integer" },
+        "presentDays": { "type": "integer" },
+        "totalDays": { "type": "integer" },
+        "averageGrade": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "paused"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "fullName",
+        "studentEmail",
+        "groupName",
+        "teacherUid",
+        "teacherEmail",
+        "parentEmail",
+        "parentCode",
+        "dailyPoints",
+        "presentDays",
+        "totalDays",
+        "averageGrade",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ParentCodeLink": {
+      "title": "ParentCodeLink",
+      "description": "Secret access code mapping allowing a parent to connect to their child's roster record.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rosterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "studentEmail": { "type": "string", "maxLength": 200 },
+        "groupName": { "type": "string", "maxLength": 80 },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "rosterId", "studentName", "studentEmail", "groupName", "createdByUid", "createdAt"]
+    },
+    "ParentLink": {
+      "title": "ParentLink",
+      "description": "Verified parent-to-student monitoring link.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "parentUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "parentEmail": { "type": "string", "maxLength": 200 },
+        "parentName": { "type": "string", "maxLength": 120 },
+        "rosterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "studentEmail": { "type": "string", "maxLength": 200 },
+        "accessCode": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "parentUid", "parentEmail", "parentName", "rosterId", "studentName", "studentEmail", "accessCode", "createdAt"]
+    },
+    "CustomTest": {
+      "title": "CustomTest",
+      "description": "Teacher-published test with optional attached file in any format and interactive questions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "trackId": { "type": "string", "enum": ["html", "css", "javascript", "dom", "react", "backend", "custom"] },
+        "title": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "groupName": { "type": "string", "maxLength": 80 },
+        "attachmentName": { "type": "string", "maxLength": 255 },
+        "attachmentUrl": { "type": "string", "maxLength": 500 },
+        "attachmentMime": { "type": "string", "maxLength": 160 },
+        "questions": { "type": "array" },
+        "authorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "authorEmail": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "trackId", "title", "description", "groupName", "questions", "authorUid", "authorName", "authorEmail", "createdAt", "updatedAt"]
+    },
+    "PracticalAssignment": {
+      "title": "PracticalAssignment",
+      "description": "Teacher-assigned practical task with downloadable files in any format.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "trackId": { "type": "string", "enum": ["html", "css", "javascript", "dom", "react", "backend", "custom"] },
+        "title": { "type": "string", "maxLength": 160 },
+        "instructions": { "type": "string", "maxLength": 4000 },
+        "groupName": { "type": "string", "maxLength": 80 },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "maxScore": { "type": "integer" },
+        "attachmentName": { "type": "string", "maxLength": 255 },
+        "attachmentUrl": { "type": "string", "maxLength": 500 },
+        "attachmentMime": { "type": "string", "maxLength": 160 },
+        "authorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "authorEmail": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "trackId", "title", "instructions", "groupName", "dueDate", "maxScore", "authorUid", "authorName", "authorEmail", "createdAt", "updatedAt"]
+    },
+    "AssignmentSubmission": {
+      "title": "AssignmentSubmission",
+      "description": "Student submission for a practical assignment or uploaded test checked and graded by a teacher.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assignmentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assignmentTitle": { "type": "string", "maxLength": 160 },
+        "rosterId": { "type": "string", "maxLength": 128 },
+        "studentUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "studentEmail": { "type": "string", "maxLength": 200 },
+        "fileName": { "type": "string", "maxLength": 255 },
+        "fileUrl": { "type": "string", "maxLength": 500 },
+        "fileMime": { "type": "string", "maxLength": 160 },
+        "fileSize": { "type": "integer" },
+        "notes": { "type": "string", "maxLength": 3000 },
+        "codeSnippet": { "type": "string", "maxLength": 8000 },
+        "status": { "type": "string", "enum": ["submitted", "reviewed", "needs_revision"] },
+        "score": { "type": "integer" },
+        "feedback": { "type": "string", "maxLength": 2000 },
+        "gradedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "assignmentId",
+        "assignmentTitle",
+        "rosterId",
+        "studentUid",
+        "studentName",
+        "studentEmail",
+        "notes",
+        "status",
+        "score",
+        "feedback",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily attendance and bonus ranking points recorded by a teacher.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 20 },
+        "rosterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "studentEmail": { "type": "string", "maxLength": 200 },
+        "groupName": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["present", "late", "absent", "excused"] },
+        "bonusPoints": { "type": "integer" },
+        "note": { "type": "string", "maxLength": 500 },
+        "teacherUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "date",
+        "rosterId",
+        "studentName",
+        "studentEmail",
+        "groupName",
+        "status",
+        "bonusPoints",
+        "note",
+        "teacherUid",
+        "teacherName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AiAssessment": {
+      "title": "AiAssessment",
+      "description": "AI Ustoz knowledge evaluation and personalized study recommendations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rosterId": { "type": "string", "maxLength": 128 },
+        "studentUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentEmail": { "type": "string", "maxLength": 200 },
+        "topicId": { "type": "string", "maxLength": 80 },
+        "score": { "type": "integer" },
+        "level": { "type": "string", "maxLength": 60 },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "strengths": { "type": "array" },
+        "weaknesses": { "type": "array" },
+        "recommendations": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "rosterId",
+        "studentUid",
+        "studentEmail",
+        "topicId",
+        "score",
+        "level",
+        "summary",
+        "strengths",
+        "weaknesses",
+        "recommendations",
+        "createdAt"
+      ]
+    },
+    "ParentTeacherNote": {
+      "title": "ParentTeacherNote",
+      "description": "Communication notes between parents and teachers regarding a student.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rosterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "parentUid": { "type": "string", "maxLength": 128 },
+        "authorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "authorRole": { "type": "string", "enum": ["parent", "teacher", "admin"] },
+        "message": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "rosterId", "parentUid", "authorUid", "authorName", "authorRole", "message", "createdAt"]
+    },
     "CurriculumUpdate": {
       "title": "CurriculumUpdate",
-      "description": "Admin-published supplemental lesson or curriculum update locked against non-admin writes.",
+      "description": "Admin or teacher published supplemental lesson or update.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -63,35 +336,64 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "trackId", "title", "summary", "codeExample", "authorUid", "createdAt", "updatedAt"]
-    },
-    "AdminRecord": {
-      "title": "AdminRecord",
-      "description": "Explicit admin grant entry.",
-      "type": "object",
-      "properties": {
-        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "email": { "type": "string", "maxLength": 200 },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["uid", "email", "createdAt"]
     }
   },
   "firestore": {
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserProfile" },
-      "description": "Authenticated learner profile and progress metrics (owner or admin read only)."
+      "description": "Authenticated user profile and progress metrics."
     },
     "/users/{userId}/testAttempts/{questionId}": {
       "schema": { "$ref": "#/entities/TestAttempt" },
-      "description": "Locked single-attempt answer records per question."
-    },
-    "/curriculumUpdates/{updateId}": {
-      "schema": { "$ref": "#/entities/CurriculumUpdate" },
-      "description": "Admin-only published updates and supplementary topics."
+      "description": "Immutable per-question test attempt records."
     },
     "/admins/{adminUid}": {
       "schema": { "$ref": "#/entities/AdminRecord" },
       "description": "Admin role grants."
+    },
+    "/teacherGrants/{grantId}": {
+      "schema": { "$ref": "#/entities/TeacherGrant" },
+      "description": "Admin-managed teacher authorizations."
+    },
+    "/studentsRoster/{rosterId}": {
+      "schema": { "$ref": "#/entities/StudentRosterRecord" },
+      "description": "Teacher and admin managed student roster records."
+    },
+    "/parentCodes/{code}": {
+      "schema": { "$ref": "#/entities/ParentCodeLink" },
+      "description": "Secret parent linking codes per student."
+    },
+    "/parentLinks/{linkId}": {
+      "schema": { "$ref": "#/entities/ParentLink" },
+      "description": "Verified parent-to-child links."
+    },
+    "/customTests/{testId}": {
+      "schema": { "$ref": "#/entities/CustomTest" },
+      "description": "Teacher-uploaded tests."
+    },
+    "/assignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/PracticalAssignment" },
+      "description": "Teacher-published practical assignments."
+    },
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/AssignmentSubmission" },
+      "description": "Student assignment submissions and teacher grading."
+    },
+    "/attendance/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily attendance and bonus points."
+    },
+    "/aiAssessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/AiAssessment" },
+      "description": "AI Ustoz evaluations and personalized recommendations."
+    },
+    "/parentNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/ParentTeacherNote" },
+      "description": "Parent-Teacher messages per student."
+    },
+    "/curriculumUpdates/{updateId}": {
+      "schema": { "$ref": "#/entities/CurriculumUpdate" },
+      "description": "Published supplemental curriculum lessons."
     }
   }
 }
