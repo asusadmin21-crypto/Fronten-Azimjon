@@ -119,7 +119,66 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  
+app.post('/api/mentor-ai', async (req, res) => {
+  try {
+    const question = String(req.body?.question || '').trim();
+    const context = String(req.body?.context || '').trim();
+    const history = Array.isArray(req.body?.history) ? req.body.history.slice(-6) : [];
+    const apiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY || process.env.API_KEY;
+
+    if (!apiKey) {
+      return res.status(200).json({
+        ok: false,
+        reason: 'NO_API_KEY',
+        answer: ''
+      });
+    }
+
+    const systemInstruction =
+      'Siz "Imkoniyatlar Kaliti" va "FrontendCore Mastery" akademiyasining tajribali AI Ustozisiz. ' +
+      'Har bir savolga o‘zbek tilida chuqur, samimiy, tushunarli, amaliy misollar va qadam-baqadam izohlar bilan javob bering. ' +
+      'Agar foydalanuvchi salom bersa, iliq kutib oling va qanday yordam bera olishingizni ayting. ' +
+      'Agar dasturlash (HTML, CSS, JavaScript, React) yoki boshqa hayotiy/ilmiy mavzu so‘ralsa, to‘liq va aniq tushuntiring.';
+
+    const contents = history.map((m) => ({
+      role: m.role === 'user' ? 'user' : 'model',
+      parts: [{ text: String(m.text || '') }]
+    }));
+
+    const userPrompt = context
+      ? ('Savol: ' + question + '\n\nMavzu / Kod konteksti:\n' + context)
+      : question;
+
+    contents.push({ role: 'user', parts: [{ text: userPrompt }] });
+
+    const apiRes = await fetch(
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' +
+        encodeURIComponent(apiKey),
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents
+        })
+      }
+    );
+
+    if (!apiRes.ok) {
+      const errText = await apiRes.text();
+      return res.status(200).json({ ok: false, reason: 'API_ERROR', detail: errText });
+    }
+
+    const data = await apiRes.json();
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    return res.status(200).json({ ok: Boolean(text.trim()), answer: text.trim() });
+  } catch (err) {
+    return res.status(200).json({ ok: false, reason: 'SERVER_ERROR', detail: String(err) });
+  }
+});
+
+app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server listening on http://0.0.0.0:${PORT}`);
   });
 }

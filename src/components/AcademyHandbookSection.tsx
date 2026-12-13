@@ -476,15 +476,36 @@ function generateInstantMentorAnswer(rawQuestion: string, rawContext: string): s
   ].join('\n');
 }
 
-async function askRealMentorAi(rawQuestion: string, rawContext: string): Promise<string> {
+
+
+
+async function askRealMentorAi(
+  rawQuestion: string,
+  rawContext: string,
+  history: Array<{ role: 'user' | 'ai'; text: string }> = []
+): Promise<string> {
   const q = (rawQuestion || '').trim();
   const ctx = (rawContext || '').trim();
   if (!q && !ctx) return generateInstantMentorAnswer('', '');
 
-  const prompt = ctx
-    ? ('Savol: ' + q + '\n\nKontekst: ' + ctx + '\n\nO‘zbek tilida aniq, tushunarli va foydali javob bering.')
-    : (q + '\n\nO‘zbek tilida aniq, tushunarli va foydali javob bering.');
+  // 1. Try server-side /api/mentor-ai (works seamlessly with GEMINI_API_KEY in .env)
+  try {
+    const srvRes = await fetch('/api/mentor-ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q, context: ctx, history }),
+    });
+    if (srvRes.ok) {
+      const payload = await srvRes.json();
+      if (payload && payload.ok && typeof payload.answer === 'string' && payload.answer.trim()) {
+        return payload.answer.trim();
+      }
+    }
+  } catch {
+    // continue to client key or rich fallback
+  }
 
+  // 2. Try client-side VITE_GEMINI_API_KEY if configured
   try {
     const apiKey =
       typeof import.meta !== 'undefined' &&
@@ -492,6 +513,10 @@ async function askRealMentorAi(rawQuestion: string, rawContext: string): Promise
       (import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.VITE_API_KEY);
 
     if (apiKey && typeof fetch === 'function') {
+      const prompt = ctx
+        ? ('Savol: ' + q + '\n\nKontekst: ' + ctx + '\n\nO‘zbek tilida chuqur, tushunarli va amaliy misollar bilan javob bering.')
+        : (q + '\n\nO‘zbek tilida chuqur, tushunarli va amaliy misollar bilan javob bering.');
+
       const res = await fetch(
         'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' +
           encodeURIComponent(String(apiKey)),
@@ -507,13 +532,13 @@ async function askRealMentorAi(rawQuestion: string, rawContext: string): Promise
       if (res.ok) {
         const data = await res.json();
         const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (typeof text === 'string' && text.trim().length > 0) {
+        if (typeof text === 'string' && text.trim()) {
           return text.trim();
         }
       }
     }
   } catch {
-    // Fallback below
+    // fallback below
   }
 
   return generateInstantMentorAnswer(q, ctx);
@@ -561,16 +586,24 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
     const qClean = (questionText || '').trim();
     setInlineHandbookAi({
       open: true,
-      title: 'Ustoz AI (Amaliy Markaz ichida)',
-      question: qClean,
+      title: 'Jonli savol-javob (AI Ustoz)',
+      question: '',
       context: contextText,
-      reply: qClean ? 'Javob tayyorlanmoqda...' : generateInstantMentorAnswer('', contextText),
+      reply: '',
     });
-    if (qClean) {
-      void askRealMentorAi(qClean, contextText).then((ans) => {
-        setInlineHandbookAi((prev) => ({ ...prev, reply: ans }));
-      });
-    }
+    if (!qClean) return;
+
+    const userMsgId = 'u-' + Date.now();
+    setMentorChatMessages((prev) => [...prev, { id: userMsgId, role: 'user', text: qClean }]);
+    setMentorLoading(true);
+
+    void askRealMentorAi(qClean, contextText, mentorChatMessages).then((ans) => {
+      setMentorChatMessages((prev) => [
+        ...prev,
+        { id: 'ai-' + Date.now(), role: 'ai', text: ans },
+      ]);
+      setMentorLoading(false);
+    });
   };
 
   const [inlineHandbookAi, setInlineHandbookAi] = useState<{
@@ -586,6 +619,14 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
     question: '',
     reply: '',
   });
+  const [mentorChatMessages, setMentorChatMessages] = useState<Array<{ id: string; role: 'user' | 'ai'; text: string }>>([
+    {
+      id: 'welcome-1',
+      role: 'ai',
+      text: 'Assalomu alaykum! "FrontendCore Mastery" AI Ustoz paneliga xush kelibsiz!\n\nSahifa yopilmaydi — chap tomonda dars va mashqlarni ko‘rib, shu yerda xohlagan savolingizni berishingiz mumkin.'
+    }
+  ]);
+  const [mentorLoading, setMentorLoading] = useState(false);
 
   useEffect(() => {
     try {
@@ -1531,90 +1572,103 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
         />
       )}
 
-      {inlineHandbookAi.open && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
-          <div className="w-full max-w-2xl rounded-2xl border border-indigo-500/40 bg-slate-900 text-slate-100 p-4 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
-              <div className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-indigo-300">
-                <Sparkles className="w-4 h-4" />
-                <span>{inlineHandbookAi.title || 'Ustoz AI (Amaliy Markaz ichida)'}</span>
-              </div>
-              <button
-                type="button"
-                onClick={(e) => e.stopPropagation()}
-                className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
-              >
-                Yopish ✕
-              </button>
-            </div>
-
-            <div className="flex flex-wrap gap-1.5">
-              {[
-                'Qadam-baqadam tushuntirib bering',
-                'Amaliy kod misol ko‘rsating',
-                'Keng tarqalgan xatolarni ayting',
-                'Intervyuda qanday javob berish kerak?',
-              ].map((preset) => {
-                const combinedQ = inlineHandbookAi.question
-                  ? inlineHandbookAi.question + ' — ' + preset
-                  : preset;
-                return (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => {
-      setInlineHandbookAi((prev) => ({ ...prev, question: combinedQ, reply: 'Javob tayyorlanmoqda...' }));
-      void askRealMentorAi(combinedQ, inlineHandbookAi.context).then((ans) => {
-        setInlineHandbookAi((prev) => ({ ...prev, reply: ans }));
-      });
-    }}
-                    className="px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-[11px] font-medium text-indigo-200 cursor-pointer"
-                  >
-                    {preset}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={inlineHandbookAi.question}
-                onChange={(e) => setInlineHandbookAi((prev) => ({ ...prev, question: e.target.value }))}
-                onKeyDown={(e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        const qNow = inlineHandbookAi.question.trim();
-        setInlineHandbookAi((prev) => ({ ...prev, reply: 'Javob tayyorlanmoqda...' }));
-        void askRealMentorAi(qNow, inlineHandbookAi.context).then((ans) => {
-          setInlineHandbookAi((prev) => ({ ...prev, reply: ans }));
-        });
-      }
-    }}
-                placeholder="Istalgan savolni yozing va So‘rash tugmasini bosing..."
-                className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-slate-100"
-              />
-              <button
-                type="button"
-                onClick={() => {
-      const qNow = inlineHandbookAi.question.trim();
-      setInlineHandbookAi((prev) => ({ ...prev, reply: 'Javob tayyorlanmoqda...' }));
-      void askRealMentorAi(qNow, inlineHandbookAi.context).then((ans) => {
-        setInlineHandbookAi((prev) => ({ ...prev, reply: ans }));
-      });
-    }}
-                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-95 text-white text-xs font-bold cursor-pointer shrink-0"
-              >
-                So‘rash
-              </button>
-            </div>
-
-            <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm whitespace-pre-wrap leading-relaxed text-emerald-200 font-sans">
-              {inlineHandbookAi.reply || generateInstantMentorAnswer(inlineHandbookAi.question, inlineHandbookAi.context)}
-            </pre>
+      {/* Non-blocking Docked Live AI Ustoz Panel (never covers or closes the page) */}
+      <div className="mt-8 rounded-2xl border border-indigo-500/35 bg-slate-900/95 text-slate-100 p-4 sm:p-6 shadow-xl space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-indigo-300">
+            <Sparkles className="w-4 h-4" />
+            <span>Jonli savol-javob (AI Ustoz)</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                setMentorChatMessages([
+                  {
+                    id: 'welcome-' + Date.now(),
+                    role: 'ai',
+                    text: 'Suhbat tozalandi. Yangi savolingizni yozing!',
+                  },
+                ])
+              }
+              className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 cursor-pointer"
+            >
+              Chatni tozalash
+            </button>
           </div>
         </div>
-      )}
-    </section>
+
+        <div className="flex flex-wrap gap-1.5">
+          {[
+            'HTML, CSS va JavaScript qanday birga ishlaydi?',
+            'box-sizing: border-box nima uchun muhim?',
+            '=== va == farqini misol bilan tushuntiring',
+            'React useState va useEffect qanday ishlaydi?',
+          ].map((sampleQ) => (
+            <button
+              key={sampleQ}
+              type="button"
+              onClick={() => openHandbookAi(sampleQ, inlineHandbookAi.context)}
+              className="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-indigo-500/20 border border-slate-700 hover:border-indigo-500/40 text-[11px] font-medium text-slate-200 cursor-pointer"
+            >
+              {sampleQ}
+            </button>
+          ))}
+        </div>
+
+        <div className="max-h-[420px] overflow-y-auto space-y-3 pr-1">
+          {mentorChatMessages.map((msg) =>
+            msg.role === 'user' ? (
+              <div key={msg.id} className="flex justify-end">
+                <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-sky-600 text-white px-4 py-2.5 text-xs sm:text-sm shadow">
+                  {msg.text}
+                </div>
+              </div>
+            ) : (
+              <div key={msg.id} className="flex justify-start">
+                <div className="max-w-[92%] rounded-2xl rounded-bl-sm bg-slate-950 border border-slate-800 text-slate-100 px-4 py-3 text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
+                  {msg.text}
+                </div>
+              </div>
+            )
+          )}
+          {mentorLoading && (
+            <div className="text-xs text-indigo-300 animate-pulse px-2">
+              AI Ustoz javob tayyorlamoqda...
+            </div>
+          )}
+        </div>
+
+        <div className="flex gap-2 pt-1">
+          <input
+            type="text"
+            value={inlineHandbookAi.question}
+            onChange={(e) => setInlineHandbookAi((prev) => ({ ...prev, question: e.target.value }))}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                const qNow = inlineHandbookAi.question.trim();
+                if (!qNow) return;
+                openHandbookAi(qNow, inlineHandbookAi.context);
+              }
+            }}
+            placeholder="Savolingizni yozing..."
+            className="flex-1 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 outline-none text-xs sm:text-sm text-slate-100"
+          />
+          <button
+            type="button"
+            onClick={() => {
+              const qNow = inlineHandbookAi.question.trim();
+              if (!qNow) return;
+              openHandbookAi(qNow, inlineHandbookAi.context);
+            }}
+            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 hover:opacity-95 text-white text-xs sm:text-sm font-bold cursor-pointer shrink-0"
+          >
+            Yuborish
+          </button>
+        </div>
+      </div>
+    
+  </section>
   );
 }
