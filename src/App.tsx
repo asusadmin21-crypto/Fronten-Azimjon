@@ -1,7 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import {
-  Sun,
+import { Sun,
   Moon,
   Clock,
   Smartphone,
@@ -20,8 +19,7 @@ import {
   Code2,
   Trophy,
   Bot,
-  ShieldCheck,
-} from 'lucide-react';
+  ShieldCheck,  FolderCode } from 'lucide-react';
 import { CurriculumSection } from './components/CurriculumSection';
 import { SimulationsSection } from './components/SimulationsSection';
 import { CodeLabSection, type DeviceMode } from './components/CodeLabSection';
