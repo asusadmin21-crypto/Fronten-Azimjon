@@ -8,6 +8,9 @@ import {
   GraduationCap,
   BookmarkPlus,
   CheckSquare,
+  BookMarked,
+  Stethoscope,
+  MessageSquare,
   Search,
   Eye,
   EyeOff,
@@ -28,7 +31,15 @@ interface AcademyHandbookSectionProps {
   onAskAi?: (query: string, context: string) => void;
 }
 
-type SubTab = 'projects' | 'errors' | 'interview' | 'snippets' | 'daily';
+type SubTab =
+  | 'projects'
+  | 'errors'
+  | 'interview'
+  | 'snippets'
+  | 'daily'
+  | 'cheatsheet'
+  | 'debugger'
+  | 'mock';
 
 interface UserSnippet {
   id: string;
@@ -44,6 +55,14 @@ interface DailyTaskItem {
   title: string;
   description: string;
   starterCode: string;
+}
+
+interface CheatCard {
+  id: string;
+  group: 'JavaScript' | 'HTML & CSS' | 'Muharrir (WebStorm / VS Code)';
+  title: string;
+  note: string;
+  snippet: string;
 }
 
 const SNIPPETS_STORAGE_KEY = 'fc_user_snippets_v1';
@@ -112,6 +131,74 @@ const DAILY_TASKS: DailyTaskItem[] = [
   },
 ];
 
+const CHEAT_CARDS: CheatCard[] = [
+  {
+    id: 'cheat-array-mutate',
+    group: 'JavaScript',
+    title: 'push / pop / unshift / shift',
+    note: 'Massiv boshiga yoki oxiriga element qo‘shadi yoki olib tashlaydi (asl massivni o‘zgartiradi).',
+    snippet: `const arr = [2, 3];\narr.push(4);     // oxiriga: [2, 3, 4]\narr.unshift(1);  // boshiga: [1, 2, 3, 4]\narr.pop();       // oxiridan oladi\narr.shift();     // boshidan oladi`,
+  },
+  {
+    id: 'cheat-array-transform',
+    group: 'JavaScript',
+    title: 'filter / map / slice / join',
+    note: 'Shart bo‘yicha saralash, yangi ko‘rinishga o‘tkazish, kesish va matnga birlashtirish.',
+    snippet: `const nums = [1, 2, 3, 4];\nconst even = nums.filter(n => n % 2 === 0); // [2, 4]\nconst doubled = nums.map(n => n * 2);       // [2, 4, 6, 8]\nconst text = even.join(', ');               // "2, 4"`,
+  },
+  {
+    id: 'cheat-strict-eq',
+    group: 'JavaScript',
+    title: '=== (qat’iy) vs == (bo‘sh tenglik)',
+    note: 'Har doim === ishlating: "7" === 7 false qaytaradi, "7" == 7 esa tipni majburan tenglashtiradi.',
+    snippet: `console.log("7" === 7); // false\nconsole.log(7 === 7);   // true\nconsole.log(typeof Number("7")); // "number"`,
+  },
+  {
+    id: 'cheat-html-css-rules',
+    group: 'HTML & CSS',
+    title: 'Semantik menyu va box-sizing',
+    note: '<ul><li><a> tartibida menyu yozing, padding/border o‘lchamni buzmasligi uchun border-box bering.',
+    snippet: `nav ul { list-style: none; padding: 0; margin: 0; display: flex; gap: 12px; }\n*, *::before, *::after { box-sizing: border-box; }`,
+  },
+  {
+    id: 'cheat-ide-shortcuts',
+    group: 'Muharrir (WebStorm / VS Code)',
+    title: 'Tezkor klaviatura amallari',
+    note: 'Izohga olish, nusxalash va keshni tozalab sahifani yangilash odatlari.',
+    snippet: `Ctrl + /         -> tanlangan qatorni izohga olish / ochish\nCtrl + Shift + R -> brauzer keshisiz sahifani yangilash\nF12 -> Console & Application (LocalStorage) tekshirish`,
+  },
+];
+
+function diagnoseErrorInput(input: string) {
+  const lower = input.toLowerCase();
+  if (lower.includes('unexpected token') || lower.includes('json.parse') || lower.includes('json')) {
+    return {
+      title: 'JSON / Sintaksis parse xatosi ehtimoli',
+      advice:
+        'Javob yoki matn JSON emas, balki oddiy matn yoki HTML (masalan, "The page c..." yoki 404/500 sahifa) bo‘lishi mumkin. Avval matnni tekshiring va JSON.parse() ni try/catch ichiga oling.',
+    };
+  }
+  if (lower.includes('is not defined')) {
+    return {
+      title: 'O‘zgaruvchi, funksiya yoki import topilmagan',
+      advice:
+        'Ishlatilgan nom import qilinmagan, boshqa scope da qolgan yoki harf/imlo xatosi bilan yozilgan bo‘lishi mumkin. Import va prop nomlarini tekshiring.',
+    };
+  }
+  if (lower.includes('cannot read properties') || lower.includes('null') || lower.includes('undefined')) {
+    return {
+      title: 'null yoki undefined qiymat ustida amal bajarilgan',
+      advice:
+        'Ma’lumot hali yuklanmagan yoki bo‘sh qaytgan paytda xususiyatga murojaat qilingan. Optional chaining (?.) va boshlang‘ich qiymat tekshiruvini qo‘llang.',
+    };
+  }
+  return {
+    title: 'Umumiy kod / ishlash vaqti xatosi',
+    advice:
+      'Xato chiqqan qatorni, kiruvchi ma’lumot (input/state/response) qiymatini va kutilgan natijani solishtiring. Eng tez yo‘li — quyidagi Ustoz AI tugmasi orqali to‘liq tahlil olish.',
+  };
+}
+
 function isValidCategory(val: unknown): val is UserSnippet['category'] {
   return val === 'HTML' || val === 'CSS' || val === 'JavaScript' || val === 'DOM / Fetch';
 }
@@ -153,6 +240,13 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [completedTaskIds, setCompletedTaskIds] = useState<string[]>(() => readCompletedTasks());
+
+  const [debugInput, setDebugInput] = useState('');
+  const [debugCodeContext, setDebugCodeContext] = useState('');
+
+  const [mockIndex, setMockIndex] = useState(0);
+  const [mockDraft, setMockDraft] = useState('');
+  const [showMockKey, setShowMockKey] = useState(false);
 
   useEffect(() => {
     try {
@@ -215,6 +309,17 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
       );
     });
   }, [q, snippets, selectedCategory]);
+
+  const filteredCheats = useMemo(() => {
+    if (!q) return CHEAT_CARDS;
+    return CHEAT_CARDS.filter(
+      (c) =>
+        c.group.toLowerCase().includes(q) ||
+        c.title.toLowerCase().includes(q) ||
+        c.note.toLowerCase().includes(q) ||
+        c.snippet.toLowerCase().includes(q)
+    );
+  }, [q]);
 
   const handleCopy = async (text: string, id: string) => {
     try {
@@ -310,6 +415,15 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
   };
 
   const completionPercent = Math.round((completedTaskIds.length / DAILY_TASKS.length) * 100);
+  const diagnosis = diagnoseErrorInput(debugInput);
+  const currentMock = INTERVIEW_QAS[mockIndex] ?? INTERVIEW_QAS[0];
+
+  const showSearchInput =
+    subTab === 'projects' ||
+    subTab === 'errors' ||
+    subTab === 'interview' ||
+    subTab === 'snippets' ||
+    subTab === 'cheatsheet';
 
   return (
     <section className="space-y-6">
@@ -321,10 +435,10 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
               <span>FrontendCore Mastery • Amaliy Markaz</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50">
-              Amaliy Mini-Loyihalar, Xatolar Lug'ati, Intervyu va Kod Daftari
+              Amaliy Markaz, Kod Daftari, Shpargalka va Suhbat Tayyorlovi
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300">
-              Tayyor loyihalar, xatolar lug'ati, suhbat savollari, shaxsiy kod daftari va kunlik amaliy vazifalar.
+              Mini-loyihalar, xatolar lug'ati, intervyu savollari, kod daftari, kunlik vazifalar, shpargalka va xato tekshiruvchi.
             </p>
           </div>
 
@@ -332,7 +446,7 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
             <button
               type="button"
               onClick={() => setSubTab('projects')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
                 subTab === 'projects'
                   ? 'bg-indigo-600 text-white shadow-sm'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
@@ -344,7 +458,7 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
             <button
               type="button"
               onClick={() => setSubTab('errors')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
                 subTab === 'errors'
                   ? 'bg-indigo-600 text-white shadow-sm'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
@@ -356,7 +470,7 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
             <button
               type="button"
               onClick={() => setSubTab('interview')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
                 subTab === 'interview'
                   ? 'bg-indigo-600 text-white shadow-sm'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
@@ -368,7 +482,7 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
             <button
               type="button"
               onClick={() => setSubTab('snippets')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
                 subTab === 'snippets'
                   ? 'bg-indigo-600 text-white shadow-sm'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
@@ -380,7 +494,7 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
             <button
               type="button"
               onClick={() => setSubTab('daily')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
                 subTab === 'daily'
                   ? 'bg-indigo-600 text-white shadow-sm'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
@@ -389,17 +503,53 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
               <CheckSquare className="w-4 h-4" />
               <span>Kunlik Vazifalar ({completedTaskIds.length}/{DAILY_TASKS.length})</span>
             </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('cheatsheet')}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+                subTab === 'cheatsheet'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+              }`}
+            >
+              <BookMarked className="w-4 h-4" />
+              <span>Shpargalka ({CHEAT_CARDS.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('debugger')}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+                subTab === 'debugger'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+              }`}
+            >
+              <Stethoscope className="w-4 h-4" />
+              <span>Xato Tekshiruvchi</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('mock')}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+                subTab === 'mock'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+              }`}
+            >
+              <MessageSquare className="w-4 h-4" />
+              <span>Mock Intervyu</span>
+            </button>
           </div>
         </div>
 
-        {subTab !== 'daily' && (
+        {showSearchInput && (
           <div className="relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Mavzu, xato nomi, kod yoki savol bo'yicha qidiring..."
+              placeholder="Mavzu, metod, xato nomi, kod yoki savol bo'yicha qidiring..."
               className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100"
             />
           </div>
@@ -830,6 +980,201 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
               );
             })}
           </div>
+        </div>
+      )}
+
+      {subTab === 'cheatsheet' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {filteredCheats.map((card) => (
+            <div
+              key={card.id}
+              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-5 space-y-3 shadow-sm"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300">
+                  {card.group}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void handleCopy(card.snippet, card.id)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
+                >
+                  {copiedId === card.id ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-500" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                  <span>{copiedId === card.id ? 'Nusxalandi' : 'Kod'}</span>
+                </button>
+              </div>
+
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-50">
+                {card.title}
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                {card.note}
+              </p>
+
+              <pre className="p-3.5 rounded-xl bg-slate-950 text-slate-100 text-xs font-mono overflow-x-auto leading-relaxed">
+                <code>{card.snippet}</code>
+              </pre>
+
+              {onAskAi && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onAskAi(
+                        `"${card.title}" bo'yicha amaliy misollar bilan tushuntirib bering`,
+                        `${card.note}\n\n${card.snippet}`
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>Ustoz AI dan so'rash</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {subTab === 'debugger' && (
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-5 sm:p-6 space-y-4 shadow-sm">
+          <h3 className="text-lg font-bold text-slate-900 dark:text-slate-50">
+            Xato va Kodni Tezkor Tekshiruvchi
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            Konsolda chiqqan xato matnini va bog‘liq kodingizni kiriting — sababini darhol ko‘rasiz yoki Ustoz AI ga yuborasiz.
+          </p>
+
+          <input
+            type="text"
+            value={debugInput}
+            onChange={(e) => setDebugInput(e.target.value)}
+            placeholder="Xato matni (masalan: Unexpected token 'T' in JSON at position 0)"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100"
+          />
+
+          <textarea
+            rows={5}
+            value={debugCodeContext}
+            onChange={(e) => setDebugCodeContext(e.target.value)}
+            placeholder="Shu joydagi HTML / CSS / JavaScript kodingiz..."
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-950 text-slate-100 font-mono text-xs"
+          />
+
+          <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-4 space-y-2">
+            <div className="text-sm font-bold text-indigo-700 dark:text-indigo-300">
+              {diagnosis.title}
+            </div>
+            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+              {diagnosis.advice}
+            </p>
+            {onAskAi && (
+              <div className="flex justify-end pt-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onAskAi(
+                      `Ushbu xatoni aniqlab, aniq to'g'rilangan kod bilan tushuntirib bering: ${debugInput || 'Kod xatosi'}`,
+                      `Xato: ${debugInput}\n\nKod:\n${debugCodeContext}`
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Ustoz AI bilan chuqur tekshirish</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {subTab === 'mock' && (
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-5 sm:p-6 space-y-4 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/15 text-purple-700 dark:text-purple-300">
+              Savol {mockIndex + 1} / {INTERVIEW_QAS.length} • {currentMock.topic}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMockIndex((prev) => (prev - 1 + INTERVIEW_QAS.length) % INTERVIEW_QAS.length);
+                  setShowMockKey(false);
+                }}
+                className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
+              >
+                Oldingi savol
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMockIndex((prev) => (prev + 1) % INTERVIEW_QAS.length);
+                  setShowMockKey(false);
+                }}
+                className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white cursor-pointer"
+              >
+                Keyingi savol
+              </button>
+            </div>
+          </div>
+
+          <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-50">
+            {currentMock.question}
+          </h3>
+
+          <textarea
+            rows={4}
+            value={mockDraft}
+            onChange={(e) => setMockDraft(e.target.value)}
+            placeholder="Avval o'zingiz javob yozib ko'ring..."
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100"
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setShowMockKey((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
+            >
+              {showMockKey ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              <span>{showMockKey ? 'Tayyor kalitni yashirish' : 'Tayyor javob kalitini ko‘rish'}</span>
+            </button>
+
+            {onAskAi && (
+              <button
+                type="button"
+                onClick={() =>
+                  onAskAi(
+                    `Suhbat savoliga mening javobimni baholab, yaxshilash bo'yicha maslahat bering: ${currentMock.question}`,
+                    `Savol: ${currentMock.question}\n\nMening javobim:\n${mockDraft || '(hali javob yozilmadi)'}`
+                  )
+                }
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Javobni Ustoz AI ga tekshirtirish</span>
+              </button>
+            )}
+          </div>
+
+          {showMockKey && (
+            <div className="pt-3 space-y-2 border-t border-slate-200 dark:border-slate-800">
+              <ul className="space-y-1 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                {currentMock.keyPoints.map((pt, i) => (
+                  <li key={i}>• {pt}</li>
+                ))}
+              </ul>
+              <pre className="p-3 rounded-xl bg-slate-950 text-slate-100 text-xs font-mono overflow-x-auto">
+                <code>{currentMock.example}</code>
+              </pre>
+            </div>
+          )}
         </div>
       )}
     </section>
