@@ -40,6 +40,8 @@ import {
   loadUserTestAttempts,
   recordLockedTestAttempt,
   completeRedirectSignIn,
+  registerWithEmailPassword,
+  signInWithEmailPassword,
   signInWithGmail,
   signOutAccount,
   syncUserProgress,
@@ -239,6 +241,11 @@ function FrontendCoreApp() {
   const [profile, setProfile] = useState<UserProfileDoc | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [emailAuthOpen, setEmailAuthOpen] = useState(false);
+  const [emailAuthMode, setEmailAuthMode] = useState<'login' | 'register'>('login');
+  const [authFullName, setAuthFullName] = useState('');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
   const [curriculumUpdates, setCurriculumUpdates] = useState<CurriculumUpdateDoc[]>([]);
 
   const isAdmin = isUserAdmin(user, profile);
@@ -373,7 +380,27 @@ function FrontendCoreApp() {
     try {
       await signInWithGmail();
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Sign-in cancelled or failed');
+      setAuthError(err instanceof Error ? err.message : 'Kirish bekor qilindi');
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleEmailAuthSubmit = async (e: { preventDefault: () => void }) => {
+    e.preventDefault();
+    if (!authEmail.trim() || !authPassword) return;
+    setAuthBusy(true);
+    setAuthError(null);
+    try {
+      if (emailAuthMode === 'register') {
+        await registerWithEmailPassword(authFullName, authEmail, authPassword);
+      } else {
+        await signInWithEmailPassword(authEmail, authPassword);
+      }
+      setEmailAuthOpen(false);
+      setAuthPassword('');
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Kirishda xatolik yuz berdi');
     } finally {
       setAuthBusy(false);
     }
@@ -617,13 +644,27 @@ function FrontendCoreApp() {
             className="p-3.5 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 text-xs sm:text-sm flex items-center justify-between gap-3"
           >
             <span className="break-all">{authError}</span>
-            <button
-              type="button"
-              onClick={() => setAuthError(null)}
-              className="underline font-semibold shrink-0 cursor-pointer"
-            >
-              OK
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              {!user && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthError(null);
+                    setEmailAuthOpen(true);
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-semibold text-xs cursor-pointer"
+                >
+                  Email / Parol
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setAuthError(null)}
+                className="underline font-semibold cursor-pointer"
+              >
+                OK
+              </button>
+            </div>
           </div>
         )}
 
@@ -927,6 +968,108 @@ function FrontendCoreApp() {
             />
           )}
         </div>
+        {emailAuthOpen && !user && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+            <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#0d1628] border border-slate-200 dark:border-indigo-500/30 p-5 sm:p-6 shadow-2xl space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                  {emailAuthMode === 'login' ? 'Email va parol bilan kirish' : "Ro'yxatdan o'tish"}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setEmailAuthOpen(false)}
+                  className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+                >
+                  Yopish
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-900/90 text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={() => setEmailAuthMode('login')}
+                  className={`py-1.5 rounded-lg cursor-pointer ${
+                    emailAuthMode === 'login'
+                      ? 'bg-white dark:bg-indigo-600 text-slate-900 dark:text-white shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400'
+                  }`}
+                >
+                  Kirish
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEmailAuthMode('register')}
+                  className={`py-1.5 rounded-lg cursor-pointer ${
+                    emailAuthMode === 'register'
+                      ? 'bg-white dark:bg-indigo-600 text-slate-900 dark:text-white shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400'
+                  }`}
+                >
+                  Ro'yxatdan o'tish
+                </button>
+              </div>
+
+              <form onSubmit={(e) => void handleEmailAuthSubmit(e)} className="space-y-3">
+                {emailAuthMode === 'register' && (
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Ism va familiya
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={authFullName}
+                      onChange={(e) => setAuthFullName(e.target.value)}
+                      placeholder="Masalan: Azimjon Usmonov"
+                      className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Email manzil
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={authEmail}
+                    onChange={(e) => setAuthEmail(e.target.value)}
+                    placeholder="example@gmail.com"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Parol (kamida 6 ta belgi)
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    value={authPassword}
+                    onChange={(e) => setAuthPassword(e.target.value)}
+                    placeholder="••••••"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={authBusy}
+                  className="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 text-white text-sm font-bold shadow-md hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                >
+                  {authBusy
+                    ? 'Kutilmoqda...'
+                    : emailAuthMode === 'login'
+                      ? 'Tizimga kirish'
+                      : "Ro'yxatdan o'tish va kirish"}
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
       </main>
 
       <footer className="relative z-10 border-t border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-[#06070e]/90 backdrop-blur-md py-6">
