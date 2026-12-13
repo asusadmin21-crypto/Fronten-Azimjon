@@ -1,3 +1,4 @@
+import { AiSearchSection } from './AiSearchSection';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Sparkles,
@@ -268,9 +269,23 @@ function buildSmartFallbackReply(question: string, context: string): string {
 async function fetchLiveAiAnswer(question: string, context: string): Promise<string> {
   const cleanQ = (question || '').trim();
   const cleanCtx = (context || '').trim();
+  if (!cleanQ && !cleanCtx) {
+    return 'Savolingizni yozing va «So‘rash» tugmasini bosing.';
+  }
+
   const promptText = cleanCtx
-    ? ('Savol: ' + cleanQ + '\n\nKontekst / Kod:\n' + cleanCtx + '\n\nO‘zbek tilida aniq, tushunarli va foydali javob bering.')
-    : (cleanQ + '\n\nO‘zbek tilida aniq, tushunarli va foydali javob bering.');
+    ? ('Savol: ' + cleanQ + '\n\nKontekst / Kod:\n' + cleanCtx + '\n\nO‘zbek tilida aniq, tushunarli va batafsil javob bering.')
+    : (cleanQ + '\n\nO‘zbek tilida aniq, tushunarli va batafsil javob bering.');
+
+    try {
+      const res: any = await (AiSearchSection as any)(promptText, cleanCtx);
+      if (typeof res === 'string' && res.trim()) return res.trim();
+      if (res && typeof res.answer === 'string' && res.answer.trim()) return res.answer.trim();
+      if (res && typeof res.text === 'string' && res.text.trim()) return res.text.trim();
+      if (res && typeof res.reply === 'string' && res.reply.trim()) return res.reply.trim();
+    } catch (err) {
+      console.warn('Real AI call fallback:', err);
+    }
 
   const apiKey = (typeof import.meta !== 'undefined' && import.meta.env && (import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.VITE_API_KEY));
   if (apiKey && typeof fetch === 'function') {
@@ -287,20 +302,13 @@ async function fetchLiveAiAnswer(question: string, context: string): Promise<str
       );
       if (response.ok) {
         const data = await response.json();
-        const candidateText =
-          data &&
-          data.candidates &&
-          data.candidates[0] &&
-          data.candidates[0].content &&
-          data.candidates[0].content.parts &&
-          data.candidates[0].content.parts[0] &&
-          data.candidates[0].content.parts[0].text;
-        if (typeof candidateText === 'string' && candidateText.trim().length > 0) {
+        const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (typeof candidateText === 'string' && candidateText.trim()) {
           return candidateText.trim();
         }
       }
     } catch {
-      // Fall back to local smart answer if network/API call fails
+      // Fallback below
     }
   }
 
@@ -1340,13 +1348,9 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
                 <button
                   key={preset}
                   type="button"
-                  onClick={() =>
-                    setInlineHandbookAi((prev) => ({
-                      ...prev,
-                      question: preset,
-                      reply: 'Javob tayyorlanmoqda...', 
-                    }))
-                  }
+                  onClick={() => {
+                    void runInlineAiQuery(preset, inlineHandbookAi.context);
+                  }}
                   className="px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-[11px] font-medium text-indigo-200 cursor-pointer"
                 >
                   {preset}
@@ -1362,10 +1366,7 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
-                    setInlineHandbookAi((prev) => ({
-                      ...prev,
-                      reply: 'Javob tayyorlanmoqda...', 
-                    }));
+                    void runInlineAiQuery(inlineHandbookAi.question, inlineHandbookAi.context);
                   }
                 }}
                 placeholder="O‘z savolingizni yozing va So‘rash ni bosing..."
@@ -1373,12 +1374,9 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
               />
               <button
                 type="button"
-                onClick={() =>
-                  setInlineHandbookAi((prev) => ({
-                    ...prev,
-                    reply: 'Javob tayyorlanmoqda...', 
-                  }))
-                }
+                onClick={() => {
+                  void runInlineAiQuery(inlineHandbookAi.question, inlineHandbookAi.context);
+                }}
                 className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-95 text-white text-xs font-bold cursor-pointer shrink-0"
               >
                 So‘rash
