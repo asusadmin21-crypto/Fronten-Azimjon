@@ -448,11 +448,11 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
             <button
               type="button"
               onClick={() => setSubTab('projects')}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+              className={
                 subTab === 'projects'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
-              }`}
+                  ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-indigo-600 text-white shadow-sm'
+                  : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+              }
             >
               <FolderCode className="w-4 h-4" />
               <span>Mini-Loyihalar ({MINI_PROJECTS.length})</span>
@@ -460,11 +460,11 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
             <button
               type="button"
               onClick={() => setSubTab('errors')}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+              className={
                 subTab === 'errors'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
-              }`}
+                  ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-indigo-600 text-white shadow-sm'
+                  : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+              }
             >
               <Bug className="w-4 h-4" />
               <span>Xatolar Lug'ati ({ERROR_FIXES.length})</span>
@@ -472,11 +472,11 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
             <button
               type="button"
               onClick={() => setSubTab('interview')}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+              className={
                 subTab === 'interview'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
-              }`}
+                  ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-indigo-600 text-white shadow-sm'
+                  : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+              }
             >
               <GraduationCap className="w-4 h-4" />
               <span>Intervyu ({INTERVIEW_QAS.length})</span>
@@ -484,11 +484,11 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
             <button
               type="button"
               onClick={() => setSubTab('snippets')}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+              className={
                 subTab === 'snippets'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
-              }`}
+                  ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-indigo-600 text-white shadow-sm'
+                  : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+              }
             >
               <BookmarkPlus className="w-4 h-4" />
               <span>Kod Daftari ({snippets.length})</span>
@@ -496,11 +496,11 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
             <button
               type="button"
               onClick={() => setSubTab('daily')}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+              className={
                 subTab === 'daily'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
-              }`}
+                  ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-indigo-600 text-white shadow-sm'
+                  : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+              }
             >
               <CheckSquare className="w-4 h-4" />
               <span>Kunlik Vazifalar ({completedTaskIds.length}/{DAILY_TASKS.length})</span>
@@ -508,11 +508,11 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
             <button
               type="button"
               onClick={() => setSubTab('cheatsheet')}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+              className={
                 subTab === 'cheatsheet'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
-              }`}
+                  ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-indigo-600 text-white shadow-sm'
+                  : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+              }
             >
               <BookMarked className="w-4 h-4" />
               <span>Shpargalka ({CHEAT_CARDS.length})</span>
@@ -520,11 +520,11 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
             <button
               type="button"
               onClick={() => setSubTab('debugger')}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+              className={
                 subTab === 'debugger'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
-              }`}
+                  ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-indigo-600 text-white shadow-sm'
+                  : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+              }
             >
               <Stethoscope className="w-4 h-4" />
               <span>Xato Tekshiruvchi</span>
@@ -532,14 +532,58 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
             <button
               type="button"
               onClick={() => setSubTab('mock')}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+              className={
                 subTab === 'mock'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
-              }`}
+                  ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-indigo-600 text-white shadow-sm'
+                  : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+              }
             >
               <MessageSquare className="w-4 h-4" />
               <span>Mock Intervyu</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('sandbox')}
+              className={
+                subTab === 'sandbox'
+                  ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-indigo-600 text-white shadow-sm'
+                  : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+              }
+            >
+              <span>Jonli Sinov</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('drills')}
+              className={
+                subTab === 'drills'
+                  ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-indigo-600 text-white shadow-sm'
+                  : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+              }
+            >
+              <span>Mini Mashqlar</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('checklist')}
+              className={
+                subTab === 'checklist'
+                  ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-indigo-600 text-white shadow-sm'
+                  : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+              }
+            >
+              <span>Deploy Checklist</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('stats')}
+              className={
+                subTab === 'stats'
+                  ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-indigo-600 text-white shadow-sm'
+                  : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+              }
+            >
+              <span>Statistika</span>
             </button>
           </div>
         </div>
@@ -761,6 +805,7 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
                     selectedCategory === cat
                       ? 'bg-indigo-600 text-white'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+              }
                   }`}
                 >
                   {cat}
