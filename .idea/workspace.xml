@@ -213,7 +213,7 @@
       <workItem from="1797095530603" duration="2388000" />
       <workItem from="1797098054677" duration="1662000" />
       <workItem from="1797106458462" duration="1446000" />
-      <workItem from="1797151442593" duration="1397000" />
+      <workItem from="1797151442593" duration="1593000" />
     </task>
     <task id="LOCAL-00001" summary="Frontent sayt">
       <option name="closed" value="true" />
@@ -287,7 +287,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797153170207</updated>
     </task>
-    <option name="localTasksCounter" value="10" />
+    <task id="LOCAL-00010" summary="Frontent sayti">
+      <option name="closed" value="true" />
+      <created>1797153659491</created>
+      <option name="number" value="00010" />
+      <option name="presentableId" value="LOCAL-00010" />
+      <option name="project" value="LOCAL" />
+      <updated>1797153659491</updated>
+    </task>
+    <option name="localTasksCounter" value="11" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
