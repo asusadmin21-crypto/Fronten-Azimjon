@@ -1,154 +1,95 @@
 
-function generateInstantMentorAnswer(rawQuestion: string, rawContext: string): string {
+function localFallbackMentor(rawQuestion: string, rawContext: string): string {
   const q = (rawQuestion || '').trim();
   const ctx = (rawContext || '').trim();
-  const qLower = q.toLowerCase();
-  const cLower = ctx.toLowerCase();
+  const low = (q + ' ' + ctx).toLowerCase();
 
   if (!q && !ctx) {
-    return 'Savolingizni yozing va «So‘rash» tugmasini bosing — HTML, CSS, JavaScript, React yoki boshqa mavzuda aniq javob beraman.';
+    return 'Savolingizni yozing va «So‘rash» tugmasini bosing — istalgan mavzuda javob beraman.';
   }
 
-  // Prioritize the user's explicit question first so context code never overrides the asked topic
-  const primary = qLower || cLower;
-  const secondary = qLower ? cLower : '';
-
-  const matchTopic = (src: string) => {
-    if (!src) return null;
-
-    if (/\bhtml\b|semantik|teg\b|form\b|input\b|label\b|table\b/.test(src)) {
-      return {
-        answer:
-          'HTML (HyperText Markup Language) veb-sahifaning tuzilishi va mazmunini belgilaydi. Sahifani header, nav, main, section, article, footer kabi semantik teglar bilan qurish kodni o‘qishni osonlashtiradi va SEO/accessibility uchun foydali.',
-        code:
-          '<main>\n  <h1>HTML Asoslari</h1>\n  <p>Semantik teglar sahifa mazmunini aniq ko‘rsatadi.</p>\n  <button type="button">Batafsil</button>\n</main>'
-      };
-    }
-
-    if (/box-sizing|box model|border-box|flex|grid|\bcss\b|padding|margin/.test(src)) {
-      return {
-        answer:
-          'CSS veb-sahifaning ko‘rinishi va joylashuvini boshqaradi. Flexbox bir o‘q (satr yoki ustun) bo‘ylab tekislash uchun, CSS Grid esa ikki o‘lchovli (satr + ustun) tartib uchun ishlatiladi. box-sizing: border-box esa padding va border ni element o‘lchami ichida ushlab turadi.',
-        code:
-          '*, *::before, *::after { box-sizing: border-box; }\n.quti {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  padding: 16px;\n}'
-      };
-    }
-
-    if (/===|==|tenglik/.test(src)) {
-      return {
-        answer:
-          '=== (qat’iy tenglik) qiymatni ham, ma’lumot turini (typeof) ham tekshiradi ("10" === 10 -> false). == (bo‘sh tenglik) esa turlarni majburan bir xil ko‘rinishga keltirib solishtiradi ("10" == 10 -> true). Har doim === ishlating.',
-        code:
-          'console.log("10" === 10); // false\nconsole.log(10 === 10);   // true\nconsole.log("10" == 10);  // true'
-      };
-    }
-
-    if (/filter|map|slice|join|push|pop|unshift|shift|massiv|array/.test(src)) {
-      return {
-        answer:
-          'JavaScript massiv metodlari ma’lumotlarni saralash, o‘zgartirish va birlashtirish uchun ishlatiladi: filter() shartga mos elementlardan yangi massiv qaytaradi, map() har bir elementni o‘zgartiradi, push()/pop() oxiridan, unshift()/shift() boshidan ishlaydi.',
-        code:
-          'const sonlar = [10, 25, 40, 15];\nconst natija = sonlar.filter((n) => n > 20).map((n) => n * 2);\nconsole.log(natija); // [50, 80]'
-      };
-    }
-
-    if (/localstorage|json|unexpected token/.test(src)) {
-      return {
-        answer:
-          'localStorage brauzerda faqat matn (string) saqlaydi. Obyekt yoki massivni saqlashda JSON.stringify(), o‘qishda esa xatolik chiqmasligi uchun try / catch ichida JSON.parse() ishlating.',
-        code:
-          'try {\n  const malumot = JSON.parse(localStorage.getItem("data") || "[]");\n  console.log(malumot);\n} catch (e) {\n  console.error("JSON xatosi:", e);\n}'
-      };
-    }
-
-    if (/event loop|promise|async|await|fetch|api/.test(src)) {
-      return {
-        answer:
-          'JavaScript’da asinxron amallar (masalan, fetch va Promise) asosiy oqimni to‘xtatmasdan bajariladi. So‘rov yuborishda if (!res.ok) bilan holatni tekshiring va try / catch bilan xatolarni ushlang.',
-        code:
-          'async function yukla(manzil) {\n  try {\n    const javob = await fetch(manzil);\n    if (!javob.ok) throw new Error("Xato: " + javob.status);\n    return await javob.json();\n  } catch (err) {\n    return { xato: String(err) };\n  }\n}'
-      };
-    }
-
-    if (/react|usestate|useeffect|komponent|props/.test(src)) {
-      return {
-        answer:
-          'React’da interfeys komponentlarga bo‘linadi, o‘zgaruvchan holat useState bilan boshqariladi, tashqi ta’sirlar (masalan, API yoki localStorage) esa useEffect ichida bajariladi.',
-        code:
-          'const [son, setSon] = useState(0);\n// Yangilash: setSon((oldingi) => oldingi + 1);'
-      };
-    }
-
-    if (/kompyuter/.test(src)) {
-      return {
-        answer:
-          'Kompyuter — ma’lumotlarni kiritish, saqlash, qayta ishlash va chiqarish uchun mo‘ljallangan elektron qurilma. Asosiy qismlari: protsessor (CPU), tezkor xotira (RAM), doimiy xotira (SSD/HDD), ona plata (motherboard), grafik blok (GPU) hamda kiritish-chiqarish qurilmalari (klaviatura, sichqoncha, monitor).',
-        code: ''
-      };
-    }
-
-    if (/bahor/.test(src)) {
-      return {
-        answer:
-          'Bahor — yilning qish va yoz o‘rtasidagi fasli (shimoliy yarim sharda mart, aprel va may oylarini o‘z ichiga oladi). Bu faslda kunlar uzayadi, harorat isiy boshlaydi, tabiat uyg‘onib, daraxtlar kurtak yozadi va o‘simliklar rivojlanadi.',
-        code: ''
-      };
-    }
-
-    if (/\buy\b|uy haqida/.test(src)) {
-      return {
-        answer:
-          'Uy — insonning yashashi, dam olishi, ishlashi va xavfsizligi uchun mo‘ljallangan turar-joy binosi yoki xonadon. U yashash xonalari, oshxona, sanitariya-gigiyena qismi, muhandislik kommunikatsiyalari (elektr, suv, isitish, internet) va qulay yashash muhitidan tashkil topadi.',
-        code: ''
-      };
-    }
-
-    if (/mashina|avtomobil/.test(src)) {
-      return {
-        answer:
-          'Mashina (avtomobil) — odamlar va yuklarni tashishga mo‘ljallangan transport vositasi. Uning asosiy qismlariga dvigatel, uzatmalar qutisi, yurish qismi, tormoz tizimi, rul boshqaruvi va elektronika kiradi.',
-        code: ''
-      };
-    }
-
-    if (/\bnon\b/.test(src)) {
-      return {
-        answer:
-          'Non — un, suv, tuz va achitqi (xamirturush yoki tabiiy achitqi) qorishmasidan pishiriladigan asosiy oziq-ovqat mahsuloti. U uglevodlar va energiya manbai bo‘lib, xamir qorish, oshirish, shakllantirish va pishirish bosqichlaridan o‘tadi.',
-        code: ''
-      };
-    }
-
-    return null;
-  };
-
-  const matched = matchTopic(primary) || matchTopic(secondary);
-
-  if (matched) {
-    const parts = [];
-    if (q) parts.push('❓ SAVOL: ' + q);
-    parts.push('\n📘 JAVOB:\n' + matched.answer);
-    if (matched.code) {
-      parts.push('\n💻 KOD NAMUNASI:\n' + matched.code);
-    }
-    return parts.join('\n');
+  if (low.includes('quyon')) {
+    return [
+      '❓ SAVOL: ' + q,
+      '',
+      '📘 JAVOB:',
+      'Quyon — quyonsimonlar (Lagomorpha) turkumiga mansub, uzun quloqli, kuchli orqa oyoqli va o‘txo‘r sutemizuvchi hayvon.',
+      '• Oziqlanishi: asosan o‘t, beda, sabzi, karam, barglar, pichan va don-dukkakli ozuqalar bilan oziqlanadi.',
+      '• Xususiyatlari: eshitish va hid bilish sezgirligi juda kuchli, xavf sezganda tez sakrab harakatlanadi, juda tez ko‘payadi.',
+      '• Yashash muhiti: yovvoyi quyonlar o‘rmon, dasht va o‘tloqlarda (ko‘pincha inlarda) yashaydi, xonaki quyonlar esa katak yoki maxsus maydonlarda boqiladi.'
+    ].join('\n');
   }
 
-  // Clean, direct answer for any other topic not pre-listed above
-  const topicText = q || ctx.split('\n')[0] || 'Savol';
-  const cleanedSubject = topicText
-    .replace(/haqida(\s+ma['’]?lumot(\s+ber(ing)?)?)?/gi, '')
-    .replace(/nima(\s+degani)?/gi, '')
-    .trim() || topicText;
+  if (low.includes('nima qilayin') || low.includes('nima qilay')) {
+    return [
+      '❓ SAVOL: ' + q,
+      '',
+      '📘 JAVOB:',
+      'Hozirgi vaziyatda eng to‘g‘ri ketma-ketlik:',
+      '1. Avval aniq maqsadni belgilang: hozir kod yozish/o‘rganish kerakmi yoki kundalik/ish bo‘yicha biror vazifani hal qilish kerakmi?',
+      '2. Agar dasturlash (HTML, CSS, JavaScript, React) ustida ishlayotgan bo‘lsangiz, qaysi mavzu yoki xato ustida to‘xtab qolganingizni yozing — darhol amaliy yechim beraman.',
+      '3. Agar boshqa mavzuda maslahat kerak bo‘lsa, vaziyatni 1–2 jumlada yozing, aniq reja tuzib beraman.'
+    ].join('\n');
+  }
 
   return [
-    '❓ SAVOL: ' + topicText,
+    '❓ SAVOL: ' + q,
     '',
     '📘 JAVOB:',
-    '«' + cleanedSubject + '» mavzusi bo‘yicha qisqacha ma’lumot: bu tushuncha o‘z vazifasi, asosiy xususiyatlari va amaliy qo‘llanilish jihatlari bilan ajralib turadi.',
-    '• Agar buni dasturlash (HTML, CSS, JavaScript, React) yoki aniq bir kod/xato bilan bog‘lab tushuntirishimni xohlasangiz, savolni yana aniqlashtirib yozing — darhol mos misol bilan tushuntirib beraman.'
+    'Jonli AI javobini olish uchun loyiha ildizida (.env faylida) VITE_GEMINI_API_KEY kaliti ko‘rsatilgan bo‘lishi kerak.',
+    '• Agar VITE_GEMINI_API_KEY qo‘shilsa, «So‘rash» bosilganda to‘g‘ridan-to‘g‘ri Gemini AI dan batafsil, tabiiy javob qaytadi.',
+    ctx ? ('\n📎 KONTEKST:\n' + ctx) : ''
   ].join('\n');
 }
+
+async function askRealMentorAi(rawQuestion: string, rawContext: string): Promise<string> {
+  const q = (rawQuestion || '').trim();
+  const ctx = (rawContext || '').trim();
+
+  if (!q && !ctx) {
+    return 'Savolingizni yozing va «So‘rash» tugmasini bosing.';
+  }
+
+  const prompt = ctx
+    ? ('Savol: ' + q + '\n\nKontekst / Kod:\n' + ctx + '\n\nO‘zbek tilida aniq, tushunarli va batafsil javob bering.')
+    : (q + '\n\nO‘zbek tilida aniq, tushunarli va batafsil javob bering.');
+
+  try {
+    const apiKey =
+      typeof import.meta !== 'undefined' &&
+      import.meta.env &&
+      (import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.VITE_API_KEY);
+
+    if (apiKey && typeof fetch === 'function') {
+      const res = await fetch(
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' +
+          encodeURIComponent(String(apiKey)),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+          }),
+        }
+      );
+
+      if (res.ok) {
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (typeof text === 'string' && text.trim().length > 0) {
+          return text.trim();
+        }
+      }
+    }
+  } catch {
+    // Fallback below if network or API key is unavailable
+  }
+
+  return localFallbackMentor(q, ctx);
+}
+
+
+
 
 
 
@@ -721,7 +662,7 @@ ${jsCode}
                     e.preventDefault();
                     setAiModal((prev) => ({
                       ...prev,
-                      reply: generateInstantMentorAnswer(prev.question, prev.context),
+                      reply: localFallbackMentor(prev.question, prev.context),
                     }));
                   }
                 }}
@@ -733,7 +674,7 @@ ${jsCode}
                 onClick={() =>
                   setAiModal((prev) => ({
                     ...prev,
-                    reply: generateInstantMentorAnswer(prev.question, prev.context),
+                    reply: localFallbackMentor(prev.question, prev.context),
                   }))
                 }
                 className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold cursor-pointer shrink-0"
@@ -743,7 +684,7 @@ ${jsCode}
             </div>
 
             <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm whitespace-pre-wrap leading-relaxed text-emerald-200 font-sans">
-              {aiModal.reply || generateInstantMentorAnswer(aiModal.question, aiModal.context)}
+              {aiModal.reply || localFallbackMentor(aiModal.question, aiModal.context)}
             </pre>
           </div>
         </div>

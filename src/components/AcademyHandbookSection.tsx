@@ -469,6 +469,50 @@ function generateInstantMentorAnswer(rawQuestion: string, rawContext: string): s
   ].join('\n');
 }
 
+
+async function askRealMentorAi(rawQuestion: string, rawContext: string): Promise<string> {
+  const q = (rawQuestion || '').trim();
+  const ctx = (rawContext || '').trim();
+  if (!q && !ctx) return 'Savolingizni yozing va «So‘rash» tugmasini bosing.';
+
+  const prompt = ctx
+    ? ('Savol: ' + q + '\n\nKontekst / Kod:\n' + ctx + '\n\nO‘zbek tilida aniq, tushunarli va batafsil javob bering.')
+    : (q + '\n\nO‘zbek tilida aniq, tushunarli va batafsil javob bering.');
+
+  try {
+    const apiKey =
+      typeof import.meta !== 'undefined' &&
+      import.meta.env &&
+      (import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.VITE_API_KEY);
+
+    if (apiKey && typeof fetch === 'function') {
+      const res = await fetch(
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' +
+          encodeURIComponent(String(apiKey)),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+          }),
+        }
+      );
+
+      if (res.ok) {
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (typeof text === 'string' && text.trim().length > 0) {
+          return text.trim();
+        }
+      }
+    }
+  } catch {
+    // fallback to local engine below
+  }
+
+  return generateInstantMentorAnswer(q, ctx);
+}
+
 export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
   const [subTab, setSubTab] = useState<SubTab>('projects');
   const [searchTerm, setSearchTerm] = useState('');
@@ -508,13 +552,19 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
   };
 
   const openHandbookAi = (questionText: string, contextText: string) => {
+    const qClean = (questionText || '').trim();
     setInlineHandbookAi({
       open: true,
       title: 'Ustoz AI (Amaliy Markaz ichida)',
-      question: questionText,
+      question: qClean,
       context: contextText,
-      reply: 'Javob tayyorlanmoqda...', 
+      reply: qClean ? 'Javob tayyorlanmoqda...' : generateInstantMentorAnswer('', contextText),
     });
+    if (qClean) {
+      void askRealMentorAi(qClean, contextText).then((ans) => {
+        setInlineHandbookAi((prev) => ({ ...prev, reply: ans }));
+      });
+    }
   };
 
   const [inlineHandbookAi, setInlineHandbookAi] = useState<{
@@ -1506,13 +1556,12 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
                   <button
                     key={preset}
                     type="button"
-                    onClick={() =>
-                      setInlineHandbookAi((prev) => ({
-                        ...prev,
-                        question: combinedQ,
-                        reply: generateInstantMentorAnswer(combinedQ, prev.context),
-                      }))
-                    }
+                    onClick={() => {
+      setInlineHandbookAi((prev) => ({ ...prev, question: combinedQ, reply: 'Javob tayyorlanmoqda...' }));
+      void askRealMentorAi(combinedQ, inlineHandbookAi.context).then((ans) => {
+        setInlineHandbookAi((prev) => ({ ...prev, reply: ans }));
+      });
+    }}
                     className="px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-[11px] font-medium text-indigo-200 cursor-pointer"
                   >
                     {preset}
@@ -1527,25 +1576,27 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
                 value={inlineHandbookAi.question}
                 onChange={(e) => setInlineHandbookAi((prev) => ({ ...prev, question: e.target.value }))}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    setInlineHandbookAi((prev) => ({
-                      ...prev,
-                      reply: generateInstantMentorAnswer(prev.question, prev.context),
-                    }));
-                  }
-                }}
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const qNow = inlineHandbookAi.question.trim();
+        setInlineHandbookAi((prev) => ({ ...prev, reply: 'Javob tayyorlanmoqda...' }));
+        void askRealMentorAi(qNow, inlineHandbookAi.context).then((ans) => {
+          setInlineHandbookAi((prev) => ({ ...prev, reply: ans }));
+        });
+      }
+    }}
                 placeholder="Istalgan savolni yozing va So‘rash tugmasini bosing..."
                 className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-slate-100"
               />
               <button
                 type="button"
-                onClick={() =>
-                  setInlineHandbookAi((prev) => ({
-                    ...prev,
-                    reply: generateInstantMentorAnswer(prev.question, prev.context),
-                  }))
-                }
+                onClick={() => {
+      const qNow = inlineHandbookAi.question.trim();
+      setInlineHandbookAi((prev) => ({ ...prev, reply: 'Javob tayyorlanmoqda...' }));
+      void askRealMentorAi(qNow, inlineHandbookAi.context).then((ans) => {
+        setInlineHandbookAi((prev) => ({ ...prev, reply: ans }));
+      });
+    }}
                 className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-95 text-white text-xs font-bold cursor-pointer shrink-0"
               >
                 So‘rash
