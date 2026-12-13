@@ -2,7 +2,9 @@ import { initializeApp } from 'firebase/app';
 import {
   getAuth,
   GoogleAuthProvider,
+  getRedirectResult,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   type User,
 } from 'firebase/auth';
@@ -28,7 +30,14 @@ import type { TrackId } from '../types/learning';
 
 export const ADMIN_EMAIL = 'asusadmin21@gmail.com';
 
-const app = initializeApp(firebaseConfig);
+const resolvedFirebaseConfig =
+  typeof window !== 'undefined' &&
+  window.location.protocol === 'https:' &&
+  window.location.hostname !== 'localhost'
+    ? { ...firebaseConfig, authDomain: window.location.hostname }
+    : firebaseConfig;
+
+const app = initializeApp(resolvedFirebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 const googleProvider = new GoogleAuthProvider();
@@ -139,9 +148,49 @@ function makeInvitedDocId(email: string): string {
   return `invited_${email.trim().toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
 }
 
-export async function signInWithGmail(): Promise<User> {
-  const credential = await signInWithPopup(auth, googleProvider);
-  return credential.user;
+function isInAppBrowser(): boolean {
+  const ua = navigator.userAgent || '';
+  return /Telegram|Instagram|FBAN|FBAV|WhatsApp/i.test(ua);
+}
+
+function isIosDevice(): boolean {
+  return (
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+}
+
+export async function signInWithGmail(): Promise<User | null> {
+  if (isInAppBrowser()) {
+    throw new Error(
+      "Telegram yoki Instagram ichida Gmail bilan kirib bo'lmaydi. Sahifani Safari brauzerida oching."
+    );
+  }
+
+  if (isIosDevice()) {
+    await signInWithRedirect(auth, googleProvider);
+    return null;
+  }
+
+  try {
+    const credential = await signInWithPopup(auth, googleProvider);
+    return credential.user;
+  } catch (err: unknown) {
+    const code = (err as { code?: string })?.code || '';
+    if (
+      code === 'auth/popup-blocked' ||
+      code === 'auth/operation-not-supported-in-this-environment'
+    ) {
+      await signInWithRedirect(auth, googleProvider);
+      return null;
+    }
+    throw err;
+  }
+}
+
+export async function completeRedirectSignIn(): Promise<User | null> {
+  const result = await getRedirectResult(auth);
+  return result?.user ?? null;
 }
 
 export async function signOutAccount(): Promise<void> {

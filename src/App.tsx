@@ -39,6 +39,7 @@ import {
   isUserAdmin,
   loadUserTestAttempts,
   recordLockedTestAttempt,
+  completeRedirectSignIn,
   signInWithGmail,
   signOutAccount,
   syncUserProgress,
@@ -261,6 +262,8 @@ function FrontendCoreApp() {
   }, [refreshUpdates]);
 
   useEffect(() => {
+    void completeRedirectSignIn().catch((err) => setAuthError(err instanceof Error ? err.message : 'Redirect xatosi'));
+
     const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
       if (!firebaseUser) {

@@ -1,0 +1,8 @@
+{
+    "rewrites":  [
+                     {
+                         "source":  "/__/auth/(.*)",
+                         "destination":  "https://neon-lotus-26t0w.firebaseapp.com/__/auth/$1"
+                     }
+                 ]
+}
