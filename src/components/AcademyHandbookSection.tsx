@@ -24,7 +24,7 @@ interface AcademyHandbookSectionProps {
 
 type SubTab = 'projects' | 'errors' | 'interview';
 
-export function AcademyHandbookSection({ lang, onAskAi }: AcademyHandbookSectionProps) {
+export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps) {
   const [subTab, setSubTab] = useState<SubTab>('projects');
   const [searchTerm, setSearchTerm] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
