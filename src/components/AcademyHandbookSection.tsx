@@ -1322,70 +1322,28 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
       )}
 
       {inlineHandbookAi.open && (
-        <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl rounded-2xl border border-indigo-500/40 bg-slate-900 text-slate-100 p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+          <div className="w-full max-w-4xl rounded-2xl border border-indigo-500/40 bg-slate-950 text-slate-100 p-4 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
               <div className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-indigo-300">
                 <Sparkles className="w-4 h-4" />
-                <span>{inlineHandbookAi.title}</span>
+                <span>Ustoz AI (Amaliy Markaz ichida)</span>
               </div>
               <button
                 type="button"
                 onClick={() => setInlineHandbookAi((prev) => ({ ...prev, open: false }))}
-                className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
               >
                 Yopish ✕
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
-              {[
-                'Qadam-baqadam sodda qilib tushuntirib bering',
-                'Real loyihadan amaliy misol ko‘rsating',
-                'Bu yerda qanday keng tarqalgan xatolar bo‘ladi?',
-                'Intervyuda bu mavzuda qanday javob berish kerak?',
-              ].map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => {
-                    void runInlineAiQuery(preset, inlineHandbookAi.context);
-                  }}
-                  className="px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-[11px] font-medium text-indigo-200 cursor-pointer"
-                >
-                  {preset}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={inlineHandbookAi.question}
-                onChange={(e) => setInlineHandbookAi((prev) => ({ ...prev, question: e.target.value }))}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    void runInlineAiQuery(inlineHandbookAi.question, inlineHandbookAi.context);
-                  }
-                }}
-                placeholder="O‘z savolingizni yozing va So‘rash ni bosing..."
-                className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-slate-100"
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  void runInlineAiQuery(inlineHandbookAi.question, inlineHandbookAi.context);
-                }}
-                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-95 text-white text-xs font-bold cursor-pointer shrink-0"
-              >
-                So‘rash
-              </button>
-            </div>
-
-            <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm whitespace-pre-wrap leading-relaxed text-emerald-200 font-sans">
-              {inlineHandbookAi.reply}
-            </pre>
+            <AiSearchSection
+              language="uz"
+              initialQuery={inlineHandbookAi.question}
+              attachedContext={inlineHandbookAi.context}
+              onClearContext={() => setInlineHandbookAi((prev) => ({ ...prev, context: '' }))}
+            />
           </div>
         </div>
       )}
