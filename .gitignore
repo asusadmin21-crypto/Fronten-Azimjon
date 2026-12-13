@@ -6,3 +6,9 @@ coverage/
 *.log
 .env*
 !.env.example
+
+.aistudio/
+exported-site/
+dist Ч копи€/
+node_modules Ч копи€/
+
