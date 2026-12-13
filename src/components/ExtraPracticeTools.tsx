@@ -2,144 +2,156 @@
 function generateInstantMentorAnswer(rawQuestion: string, rawContext: string): string {
   const q = (rawQuestion || '').trim();
   const ctx = (rawContext || '').trim();
-  const lower = (q + ' ' + ctx).toLowerCase();
+  const qLower = q.toLowerCase();
+  const cLower = ctx.toLowerCase();
 
   if (!q && !ctx) {
-    return [
-      'Assalomu alaykum! Ustoz AI tayyor.',
-      '',
-      'Savolingizni yozing yoki tezkor tugmalardan birini bosing:',
-      '• HTML, CSS (Flexbox, Grid, box-sizing), JavaScript, DOM, JSON/localStorage, React',
-      '• Intervyu savollari, kodni tekshirish yoki xatolarni tushuntirish'
-    ].join('\n');
+    return 'Savolingizni yozing va «So‘rash» tugmasini bosing — HTML, CSS, JavaScript, React yoki boshqa mavzuda aniq javob beraman.';
   }
 
-  let body = '';
-  let example = '';
+  // Prioritize the user's explicit question first so context code never overrides the asked topic
+  const primary = qLower || cLower;
+  const secondary = qLower ? cLower : '';
 
-  if (lower.includes('box-sizing') || lower.includes('box model') || lower.includes('border-box')) {
-    body =
-      'CSS Box Model har bir elementni 4 qatlamdan iborat quti sifatida ko‘radi: content (matn/ichki qism), padding (ichki oraliq), border (ramka) va margin (tashqi masofa).\n' +
-      '• box-sizing: border-box berilganda padding va border elementning umumiy width/height o‘lchamiga qo‘shilib, layoutni buzib yubormaydi.';
-    example =
-      '*, *::before, *::after {\n' +
-      '  box-sizing: border-box;\n' +
-      '}\n' +
-      '.karta {\n' +
-      '  width: 300px;\n' +
-      '  padding: 20px;\n' +
-      '  border: 2px solid #6366f1;\n' +
-      '}';
-  } else if (lower.includes('flex') || lower.includes('grid')) {
-    body =
-      '• Flexbox bir o‘q (satr yoki ustun) bo‘ylab elementlarni tekislash, markazlashtirish va bo‘shliq taqsimlash uchun eng qulay.\n' +
-      '• CSS Grid esa ikki o‘lchovli (satr va ustunli) sahifa/galereya/karta tartiblari uchun ishlatiladi.';
-    example =
-      '.markaz {\n' +
-      '  display: flex;\n' +
-      '  justify-content: center;\n' +
-      '  align-items: center;\n' +
-      '  gap: 12px;\n' +
-      '}\n' +
-      '.kataklar {\n' +
-      '  display: grid;\n' +
-      '  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));\n' +
-      '  gap: 16px;\n' +
-      '}';
-  } else if (lower.includes('===') || lower.includes('==') || lower.includes('tenglik')) {
-    body =
-      '• === (qat’iy tenglik): qiymatni ham, ma’lumot turini (typeof) ham tekshiradi ("10" === 10 -> false).\n' +
-      '• == (bo‘sh tenglik): turlarni majburan bir xil ko‘rinishga keltirib solishtiradi ("10" == 10 -> true).\n' +
-      '• Amaliy qoida: har doim === ishlating.';
-    example =
-      'console.log("10" === 10); // false\n' +
-      'console.log(10 === 10);   // true\n' +
-      'console.log("10" == 10);  // true';
-  } else if (lower.includes('filter') || lower.includes('map') || lower.includes('slice') || lower.includes('join')) {
-    body =
-      '• filter(fn) — shartga mos elementlardan YANGI massiv qaytaradi.\n' +
-      '• map(fn) — har bir elementni o‘zgartirib, YANGI massiv qaytaradi.\n' +
-      '• slice(a, b) — asl massivni o‘zgartirmasdan kesib oladi.\n' +
-      '• join(sep) — massiv elementlarini bitta matnga birlashtiradi.';
-    example =
-      'const nums = [10, 25, 40, 15];\n' +
-      'const natija = nums.filter(n => n > 20).map(n => n * 2);\n' +
-      'console.log(natija); // [50, 80]';
-  } else if (lower.includes('push') || lower.includes('pop') || lower.includes('unshift') || lower.includes('shift')) {
-    body =
-      '• push() — oxiriga qo‘shadi; pop() — oxiridan oladi.\n' +
-      '• unshift() — boshiga qo‘shadi; shift() — boshidan oladi.\n' +
-      '• Barchasi asl massivni o‘zgartiradi.';
-    example =
-      'const arr = [2, 3];\n' +
-      'arr.push(4);     // [2, 3, 4]\n' +
-      'arr.unshift(1);  // [1, 2, 3, 4]\n' +
-      'arr.pop();       // [1, 2, 3]\n' +
-      'arr.shift();     // [2, 3]';
-  } else if (lower.includes('localstorage') || lower.includes('json')) {
-    body =
-      '• localStorage faqat matn (string) saqlaydi.\n' +
-      '• Saqlashda JSON.stringify(), o‘qishda esa try/catch ichida JSON.parse() ishlating.';
-    example =
-      'function oqish(key, fallback) {\n' +
-      '  try {\n' +
-      '    const raw = localStorage.getItem(key);\n' +
-      '    return raw ? JSON.parse(raw) : fallback;\n' +
-      '  } catch {\n' +
-      '    return fallback;\n' +
-      '  }\n' +
-      '}';
-  } else if (lower.includes('event loop') || lower.includes('promise') || lower.includes('async') || lower.includes('fetch')) {
-    body =
-      '• Call Stack sinxron kodni bajaradi, Microtask (Promise.then / await) navbati Macrotask (setTimeout) dan oldin ishlaydi.\n' +
-      '• fetch() so‘rovlarida if (!res.ok) tekshirish va try/catch ishlatish muhim.';
-    example =
-      'async function yukla(url) {\n' +
-      '  try {\n' +
-      '    const r = await fetch(url);\n' +
-      '    if (!r.ok) throw new Error("HTTP " + r.status);\n' +
-      '    return await r.json();\n' +
-      '  } catch (e) {\n' +
-      '    return { xato: String(e) };\n' +
-      '  }\n' +
-      '}';
-  } else if (lower.includes('mashina') || lower.includes('car')) {
-    body =
-      '• Mashina — yo‘lovchi va yuk tashuvchi transport vositasi (dvigatel, uzatmalar qutisi, yurish va tormoz tizimlari).\n' +
-      '• Frontend/JS mashqlarida mashina ko‘pincha obyekt { model, yil, rang } ko‘rinishida ishlatiladi.';
-    example =
-      'const mashina = { model: "Cobalt", yil: 2024, rang: "oq" };\n' +
-      'console.log(mashina.model + " (" + mashina.yil + ") - " + mashina.rang);';
-  } else if (lower.includes('non')) {
-    body =
-      '• Non — un, suv, tuz va achitqi (xamirturush yoki tabiiy achitqi) qorishmasidan pishiriladigan asosiy oziq-ovqat mahsuloti.\n' +
-      '• Asosiy bosqichlari: xamir qorish -> oshirish -> shakllantirish -> pishirish -> sovitish.';
-    example =
-      'const nonTurlari = ["Obi non", "Patir", "Bug‘doy noni", "Javdar noni"];\n' +
-      'console.log("Jami tur:", nonTurlari.length, nonTurlari.join(", "));';
-  } else {
-    body =
-      '• "' + (q || 'Tanlangan mavzu') + '" bo‘yicha javob:\n' +
-      '  1. Maqsad va kiruvchi ma’lumotlarni aniq belgilang.\n' +
-      '  2. Agar kod yoki xato matni bo‘lsa, shu yerga yozib «So‘rash» ni bosing — bosqichma-bosqich tahlil qilib beraman.\n' +
-      '  3. Yuqoridagi tezkor tugmalar orqali tushuntirish, misol, xatolar yoki intervyu javobini darhol olishingiz mumkin.';
-    example =
-      'function yechim(savol) {\n' +
-      '  const toza = String(savol || "").trim();\n' +
-      '  return toza ? ("Savol ustida ishlanmoqda: " + toza) : "Savol kiriting";\n' +
-      '}\n' +
-      'console.log(yechim(' + JSON.stringify(q || 'mavzu') + '));';
+  const matchTopic = (src: string) => {
+    if (!src) return null;
+
+    if (/\bhtml\b|semantik|teg\b|form\b|input\b|label\b|table\b/.test(src)) {
+      return {
+        answer:
+          'HTML (HyperText Markup Language) veb-sahifaning tuzilishi va mazmunini belgilaydi. Sahifani header, nav, main, section, article, footer kabi semantik teglar bilan qurish kodni o‘qishni osonlashtiradi va SEO/accessibility uchun foydali.',
+        code:
+          '<main>\n  <h1>HTML Asoslari</h1>\n  <p>Semantik teglar sahifa mazmunini aniq ko‘rsatadi.</p>\n  <button type="button">Batafsil</button>\n</main>'
+      };
+    }
+
+    if (/box-sizing|box model|border-box|flex|grid|\bcss\b|padding|margin/.test(src)) {
+      return {
+        answer:
+          'CSS veb-sahifaning ko‘rinishi va joylashuvini boshqaradi. Flexbox bir o‘q (satr yoki ustun) bo‘ylab tekislash uchun, CSS Grid esa ikki o‘lchovli (satr + ustun) tartib uchun ishlatiladi. box-sizing: border-box esa padding va border ni element o‘lchami ichida ushlab turadi.',
+        code:
+          '*, *::before, *::after { box-sizing: border-box; }\n.quti {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  padding: 16px;\n}'
+      };
+    }
+
+    if (/===|==|tenglik/.test(src)) {
+      return {
+        answer:
+          '=== (qat’iy tenglik) qiymatni ham, ma’lumot turini (typeof) ham tekshiradi ("10" === 10 -> false). == (bo‘sh tenglik) esa turlarni majburan bir xil ko‘rinishga keltirib solishtiradi ("10" == 10 -> true). Har doim === ishlating.',
+        code:
+          'console.log("10" === 10); // false\nconsole.log(10 === 10);   // true\nconsole.log("10" == 10);  // true'
+      };
+    }
+
+    if (/filter|map|slice|join|push|pop|unshift|shift|massiv|array/.test(src)) {
+      return {
+        answer:
+          'JavaScript massiv metodlari ma’lumotlarni saralash, o‘zgartirish va birlashtirish uchun ishlatiladi: filter() shartga mos elementlardan yangi massiv qaytaradi, map() har bir elementni o‘zgartiradi, push()/pop() oxiridan, unshift()/shift() boshidan ishlaydi.',
+        code:
+          'const sonlar = [10, 25, 40, 15];\nconst natija = sonlar.filter((n) => n > 20).map((n) => n * 2);\nconsole.log(natija); // [50, 80]'
+      };
+    }
+
+    if (/localstorage|json|unexpected token/.test(src)) {
+      return {
+        answer:
+          'localStorage brauzerda faqat matn (string) saqlaydi. Obyekt yoki massivni saqlashda JSON.stringify(), o‘qishda esa xatolik chiqmasligi uchun try / catch ichida JSON.parse() ishlating.',
+        code:
+          'try {\n  const malumot = JSON.parse(localStorage.getItem("data") || "[]");\n  console.log(malumot);\n} catch (e) {\n  console.error("JSON xatosi:", e);\n}'
+      };
+    }
+
+    if (/event loop|promise|async|await|fetch|api/.test(src)) {
+      return {
+        answer:
+          'JavaScript’da asinxron amallar (masalan, fetch va Promise) asosiy oqimni to‘xtatmasdan bajariladi. So‘rov yuborishda if (!res.ok) bilan holatni tekshiring va try / catch bilan xatolarni ushlang.',
+        code:
+          'async function yukla(manzil) {\n  try {\n    const javob = await fetch(manzil);\n    if (!javob.ok) throw new Error("Xato: " + javob.status);\n    return await javob.json();\n  } catch (err) {\n    return { xato: String(err) };\n  }\n}'
+      };
+    }
+
+    if (/react|usestate|useeffect|komponent|props/.test(src)) {
+      return {
+        answer:
+          'React’da interfeys komponentlarga bo‘linadi, o‘zgaruvchan holat useState bilan boshqariladi, tashqi ta’sirlar (masalan, API yoki localStorage) esa useEffect ichida bajariladi.',
+        code:
+          'const [son, setSon] = useState(0);\n// Yangilash: setSon((oldingi) => oldingi + 1);'
+      };
+    }
+
+    if (/kompyuter/.test(src)) {
+      return {
+        answer:
+          'Kompyuter — ma’lumotlarni kiritish, saqlash, qayta ishlash va chiqarish uchun mo‘ljallangan elektron qurilma. Asosiy qismlari: protsessor (CPU), tezkor xotira (RAM), doimiy xotira (SSD/HDD), ona plata (motherboard), grafik blok (GPU) hamda kiritish-chiqarish qurilmalari (klaviatura, sichqoncha, monitor).',
+        code: ''
+      };
+    }
+
+    if (/bahor/.test(src)) {
+      return {
+        answer:
+          'Bahor — yilning qish va yoz o‘rtasidagi fasli (shimoliy yarim sharda mart, aprel va may oylarini o‘z ichiga oladi). Bu faslda kunlar uzayadi, harorat isiy boshlaydi, tabiat uyg‘onib, daraxtlar kurtak yozadi va o‘simliklar rivojlanadi.',
+        code: ''
+      };
+    }
+
+    if (/\buy\b|uy haqida/.test(src)) {
+      return {
+        answer:
+          'Uy — insonning yashashi, dam olishi, ishlashi va xavfsizligi uchun mo‘ljallangan turar-joy binosi yoki xonadon. U yashash xonalari, oshxona, sanitariya-gigiyena qismi, muhandislik kommunikatsiyalari (elektr, suv, isitish, internet) va qulay yashash muhitidan tashkil topadi.',
+        code: ''
+      };
+    }
+
+    if (/mashina|avtomobil/.test(src)) {
+      return {
+        answer:
+          'Mashina (avtomobil) — odamlar va yuklarni tashishga mo‘ljallangan transport vositasi. Uning asosiy qismlariga dvigatel, uzatmalar qutisi, yurish qismi, tormoz tizimi, rul boshqaruvi va elektronika kiradi.',
+        code: ''
+      };
+    }
+
+    if (/\bnon\b/.test(src)) {
+      return {
+        answer:
+          'Non — un, suv, tuz va achitqi (xamirturush yoki tabiiy achitqi) qorishmasidan pishiriladigan asosiy oziq-ovqat mahsuloti. U uglevodlar va energiya manbai bo‘lib, xamir qorish, oshirish, shakllantirish va pishirish bosqichlaridan o‘tadi.',
+        code: ''
+      };
+    }
+
+    return null;
+  };
+
+  const matched = matchTopic(primary) || matchTopic(secondary);
+
+  if (matched) {
+    const parts = [];
+    if (q) parts.push('❓ SAVOL: ' + q);
+    parts.push('\n📘 JAVOB:\n' + matched.answer);
+    if (matched.code) {
+      parts.push('\n💻 KOD NAMUNASI:\n' + matched.code);
+    }
+    return parts.join('\n');
   }
 
-  const out = [];
-  if (q) out.push('❓ SAVOL: ' + q);
-  out.push('\n📘 JAVOB:\n' + body);
-  if (example) out.push('\n💻 AMALIY MISOL:\n' + example);
-  if (ctx && ctx.trim().length > 0 && ctx !== 'Amaliy Markaz bo‘limi konteksti') {
-    out.push('\n📎 KONTEKST:\n' + ctx.trim());
-  }
-  return out.join('\n');
+  // Clean, direct answer for any other topic not pre-listed above
+  const topicText = q || ctx.split('\n')[0] || 'Savol';
+  const cleanedSubject = topicText
+    .replace(/haqida(\s+ma['’]?lumot(\s+ber(ing)?)?)?/gi, '')
+    .replace(/nima(\s+degani)?/gi, '')
+    .trim() || topicText;
+
+  return [
+    '❓ SAVOL: ' + topicText,
+    '',
+    '📘 JAVOB:',
+    '«' + cleanedSubject + '» mavzusi bo‘yicha qisqacha ma’lumot: bu tushuncha o‘z vazifasi, asosiy xususiyatlari va amaliy qo‘llanilish jihatlari bilan ajralib turadi.',
+    '• Agar buni dasturlash (HTML, CSS, JavaScript, React) yoki aniq bir kod/xato bilan bog‘lab tushuntirishimni xohlasangiz, savolni yana aniqlashtirib yozing — darhol mos misol bilan tushuntirib beraman.'
+  ].join('\n');
 }
+
+
+
 
 import { useEffect, useMemo, useState } from 'react';
 import {
