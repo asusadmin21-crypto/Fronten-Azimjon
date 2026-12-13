@@ -1,3 +1,5 @@
+import { AiSearchSection } from './AiSearchSection';
+import { UI_STRINGS } from '../data/translations';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Play,
@@ -540,43 +542,30 @@ ${jsCode}
       )}
 
       {aiModal.open && (
-        <div className="rounded-2xl border-2 border-indigo-500/40 bg-slate-950 text-slate-100 p-5 space-y-3.5 shadow-lg">
-          <div className="flex items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-2 text-sm font-bold text-indigo-300">
-              <Sparkles className="w-4 h-4" />
-              <span>{aiModal.title || 'Ustoz AI (Amaliy Markaz ichida)'}</span>
+        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+          <div className="w-full max-w-4xl rounded-2xl border border-indigo-500/40 bg-slate-950 text-slate-100 p-4 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-indigo-300">
+                <Sparkles className="w-4 h-4" />
+                <span>{aiModal.title || 'Ustoz AI (Amaliy Markaz ichida)'}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAiModal((prev) => ({ ...prev, open: false }))}
+                className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
+              >
+                Yopish ✕
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setAiModal((prev) => ({ ...prev, open: false }))}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-              <span>Yopish</span>
-            </button>
-          </div>
 
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={aiModal.question}
-              onChange={(e) => setAiModal((prev) => ({ ...prev, question: e.target.value }))}
-              placeholder="Savol yoki tekshirish so‘rovini yozing..."
-              className="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-slate-100"
+            <AiSearchSection
+              language="uz"
+              t={UI_STRINGS.uz}
+              initialQuery={aiModal.question}
+              attachedContext={aiModal.context}
+              onClearContext={() => setAiModal((prev) => ({ ...prev, context: '' }))}
             />
-            <button
-              type="button"
-              onClick={handleAskInlineSubmit}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
-            >
-              <Send className="w-3.5 h-3.5" />
-              <span>So‘rash</span>
-            </button>
           </div>
-
-          <pre className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-xs whitespace-pre-wrap leading-relaxed text-emerald-200">
-            {aiModal.reply}
-          </pre>
         </div>
       )}
     </div>
