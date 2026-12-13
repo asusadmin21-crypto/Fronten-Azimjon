@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Sparkles,
   Copy,
@@ -6,9 +6,13 @@ import {
   FolderCode,
   Bug,
   GraduationCap,
+  BookmarkPlus,
+  CheckSquare,
   Search,
   Eye,
   EyeOff,
+  Trash2,
+  Plus,
 } from 'lucide-react';
 import {
   ERROR_FIXES,
@@ -22,13 +26,133 @@ interface AcademyHandbookSectionProps {
   onAskAi?: (query: string, context: string) => void;
 }
 
-type SubTab = 'projects' | 'errors' | 'interview';
+type SubTab = 'projects' | 'errors' | 'interview' | 'snippets' | 'daily';
+
+interface UserSnippet {
+  id: string;
+  title: string;
+  category: 'HTML' | 'CSS' | 'JavaScript' | 'DOM / Fetch';
+  code: string;
+}
+
+interface DailyTaskItem {
+  id: string;
+  dayLabel: string;
+  category: 'HTML' | 'CSS' | 'JavaScript';
+  title: string;
+  description: string;
+  starterCode: string;
+}
+
+const SNIPPETS_STORAGE_KEY = 'fc_user_snippets_v1';
+const DAILY_DONE_STORAGE_KEY = 'fc_daily_tasks_done_v1';
+
+const DEFAULT_SNIPPETS: UserSnippet[] = [
+  {
+    id: 'snip-flex-center',
+    title: 'Elementni gorizontal va vertikal markazlashtirish',
+    category: 'CSS',
+    code: `.center-box {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  min-height: 240px;\n}`,
+  },
+  {
+    id: 'snip-strict-check',
+    title: 'Qat’iy tenglik (===) va sonni tekshirish funksiyasi',
+    category: 'JavaScript',
+    code: `function sonniTekshir(qiymat) {\n  const son = Number(qiymat);\n  if (Number.isNaN(son)) return "Son emas";\n  if (son === 0) return "Nol";\n  return son > 0 ? "Musbat" : "Manfiy";\n}`,
+  },
+  {
+    id: 'snip-safe-fetch',
+    title: 'Xavfsiz fetch + res.ok + try/catch shabloni',
+    category: 'DOM / Fetch',
+    code: `async function getJson(url) {\n  const res = await fetch(url);\n  if (!res.ok) throw new Error("HTTP xato: " + res.status);\n  return await res.json();\n}`,
+  },
+];
+
+const DAILY_TASKS: DailyTaskItem[] = [
+  {
+    id: 'task-html-form',
+    dayLabel: '1-vazifa • HTML',
+    category: 'HTML',
+    title: 'Semantik ro‘yxat va label bilan bog‘langan forma',
+    description: 'Har bir input uchun <label for="..."> yozing va menyu elementlarini <ul><li><a> ko‘rinishida joylashtiring.',
+    starterCode: `<form>\n  <label for="emailInput">Email</label>\n  <input id="emailInput" type="email" required placeholder="name@example.com" />\n  <button type="submit">Yuborish</button>\n</form>`,
+  },
+  {
+    id: 'task-css-grid',
+    dayLabel: '2-vazifa • CSS',
+    category: 'CSS',
+    title: 'box-sizing: border-box va moslashuvchan karta',
+    description: 'Kartani padding va border bilan o‘lchamdan chiqmaydigan qilib, Grid orqali joylashtiring.',
+    starterCode: `*, *::before, *::after { box-sizing: border-box; }\n.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }`,
+  },
+  {
+    id: 'task-js-filter',
+    dayLabel: '3-vazifa • JavaScript',
+    category: 'JavaScript',
+    title: 'Massivni filtrlash va localStorage da saqlash',
+    description: 'Faol elementlarni .filter() bilan ajratib oling va JSON.stringify() orqali saqlang.',
+    starterCode: `const items = [\n  { title: 'DOM mashq', done: true },\n  { title: 'Fetch API', done: false },\n];\nconst pending = items.filter((item) => item.done === false);\nlocalStorage.setItem('pending_tasks', JSON.stringify(pending));`,
+  },
+  {
+    id: 'task-js-json-guard',
+    dayLabel: '4-vazifa • JavaScript',
+    category: 'JavaScript',
+    title: 'Xavfsiz JSON.parse funksiyasi yozish',
+    description: 'Noto‘g‘ri matn kelganda dastur qulamasligi uchun try/catch bilan o‘ralgan funksiya yozing.',
+    starterCode: `function parseSafe(raw, fallback) {\n  try {\n    return JSON.parse(raw);\n  } catch {\n    return fallback;\n  }\n}`,
+  },
+];
+
+function readSnippets(): UserSnippet[] {
+  try {
+    const raw = localStorage.getItem(SNIPPETS_STORAGE_KEY);
+    if (!raw) return DEFAULT_SNIPPETS;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_SNIPPETS;
+  } catch {
+    return DEFAULT_SNIPPETS;
+  }
+}
+
+function readCompletedTasks(): string[] {
+  try {
+    const raw = localStorage.getItem(DAILY_DONE_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
 
 export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps) {
   const [subTab, setSubTab] = useState<SubTab>('projects');
   const [searchTerm, setSearchTerm] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [revealedAnswers, setRevealedAnswers] = useState<Record<string, boolean>>({});
+
+  const [snippets, setSnippets] = useState<UserSnippet[]>(() => readSnippets());
+  const [snipTitle, setSnipTitle] = useState('');
+  const [snipCategory, setSnipCategory] = useState<UserSnippet['category']>('JavaScript');
+  const [snipCode, setSnipCode] = useState('');
+
+  const [completedTaskIds, setCompletedTaskIds] = useState<string[]>(() => readCompletedTasks());
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SNIPPETS_STORAGE_KEY, JSON.stringify(snippets));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [snippets]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(DAILY_DONE_STORAGE_KEY, JSON.stringify(completedTaskIds));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [completedTaskIds]);
 
   const q = searchTerm.trim().toLowerCase();
 
@@ -63,6 +187,16 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
     );
   }, [q]);
 
+  const filteredSnippets = useMemo(() => {
+    if (!q) return snippets;
+    return snippets.filter(
+      (s) =>
+        s.title.toLowerCase().includes(q) ||
+        s.category.toLowerCase().includes(q) ||
+        s.code.toLowerCase().includes(q)
+    );
+  }, [q, snippets]);
+
   const handleCopy = async (text: string, id: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -77,6 +211,34 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
     setRevealedAnswers((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const handleAddSnippet = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanTitle = snipTitle.trim();
+    const cleanCode = snipCode.trim();
+    if (!cleanTitle || !cleanCode) return;
+    const item: UserSnippet = {
+      id: 'snip-' + Date.now(),
+      title: cleanTitle,
+      category: snipCategory,
+      code: cleanCode,
+    };
+    setSnippets((prev) => [item, ...prev]);
+    setSnipTitle('');
+    setSnipCode('');
+  };
+
+  const handleDeleteSnippet = (id: string) => {
+    setSnippets((prev) => prev.filter((s) => s.id !== id));
+  };
+
+  const toggleTaskDone = (id: string) => {
+    setCompletedTaskIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const completionPercent = Math.round((completedTaskIds.length / DAILY_TASKS.length) * 100);
+
   return (
     <section className="space-y-6">
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-5 sm:p-6 shadow-sm space-y-4">
@@ -87,10 +249,10 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
               <span>FrontendCore Mastery • Amaliy Markaz</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50">
-              Amaliy Mini-Loyihalar, Xatolar Lug'ati va Intervyu
+              Amaliy Mini-Loyihalar, Xatolar Lug'ati, Intervyu va Kod Daftari
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300">
-              HTML, CSS va JavaScript bo'yicha tayyor amaliy loyihalar, xatolarni tuzatish yo'llari va suhbat savollari.
+              Tayyor loyihalar, xatolar lug'ati, suhbat savollari, shaxsiy kod daftari va kunlik amaliy vazifalar.
             </p>
           </div>
 
@@ -131,19 +293,45 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
               <GraduationCap className="w-4 h-4" />
               <span>Intervyu ({INTERVIEW_QAS.length})</span>
             </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('snippets')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+                subTab === 'snippets'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+              }`}
+            >
+              <BookmarkPlus className="w-4 h-4" />
+              <span>Kod Daftari ({snippets.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('daily')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+                subTab === 'daily'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+              }`}
+            >
+              <CheckSquare className="w-4 h-4" />
+              <span>Kunlik Vazifalar ({completedTaskIds.length}/{DAILY_TASKS.length})</span>
+            </button>
           </div>
         </div>
 
-        <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Mavzu, xato nomi (masalan: JSON.parse, flex, ===, fetch) yoki savol bo'yicha qidiring..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100"
-          />
-        </div>
+        {subTab !== 'daily' && (
+          <div className="relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Mavzu, xato nomi, kod yoki savol bo'yicha qidiring..."
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100"
+            />
+          </div>
+        )}
       </div>
 
       {subTab === 'projects' && (
@@ -333,6 +521,192 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
               </div>
             );
           })}
+        </div>
+      )}
+
+      {subTab === 'snippets' && (
+        <div className="space-y-5">
+          <form
+            onSubmit={handleAddSnippet}
+            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-5 space-y-3 shadow-sm"
+          >
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-50">
+              Yangi kod bo'lagini daftarga saqlash
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input
+                type="text"
+                value={snipTitle}
+                onChange={(e) => setSnipTitle(e.target.value)}
+                placeholder="Kod nomi (masalan: Modal ochish funksiyasi)"
+                className="sm:col-span-2 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100"
+              />
+              <select
+                value={snipCategory}
+                onChange={(e) => setSnipCategory(e.target.value as UserSnippet['category'])}
+                className="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100"
+              >
+                <option value="HTML">HTML</option>
+                <option value="CSS">CSS</option>
+                <option value="JavaScript">JavaScript</option>
+                <option value="DOM / Fetch">DOM / Fetch</option>
+              </select>
+            </div>
+            <textarea
+              rows={4}
+              value={snipCode}
+              onChange={(e) => setSnipCode(e.target.value)}
+              placeholder="Foydali HTML, CSS yoki JavaScript kodingizni shu yerga yozing..."
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-950 text-slate-100 font-mono text-xs"
+            />
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Daftarga saqlash</span>
+              </button>
+            </div>
+          </form>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {filteredSnippets.map((snip) => (
+              <div
+                key={snip.id}
+                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-5 space-y-3 shadow-sm"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
+                    {snip.category}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => void handleCopy(snip.code, snip.id)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
+                    >
+                      {copiedId === snip.id ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-500" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                      <span>{copiedId === snip.id ? 'Nusxalandi' : 'Kod'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteSnippet(snip.id)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>O'chirish</span>
+                    </button>
+                  </div>
+                </div>
+
+                <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50">
+                  {snip.title}
+                </h4>
+
+                <pre className="p-3.5 rounded-xl bg-slate-950 text-slate-100 text-xs font-mono overflow-x-auto leading-relaxed">
+                  <code>{snip.code}</code>
+                </pre>
+
+                {onAskAi && (
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onAskAi(
+                          `Shu kodni tahlil qilib, yaxshilash yo'llarini ayting: ${snip.title}`,
+                          snip.code
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Ustoz AI bilan tahlil</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {subTab === 'daily' && (
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-5 space-y-2 shadow-sm">
+            <div className="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+              <span>Kunlik amaliy vazifalar bajarilishi</span>
+              <span>{completionPercent}% ({completedTaskIds.length} / {DAILY_TASKS.length})</span>
+            </div>
+            <div className="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-emerald-500 to-indigo-600 transition-all"
+                style={{ width: `${completionPercent}%` }}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {DAILY_TASKS.map((task) => {
+              const isDone = completedTaskIds.includes(task.id);
+              return (
+                <div
+                  key={task.id}
+                  className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-5 space-y-3 shadow-sm"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                      {task.dayLabel}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => toggleTaskDone(task.id)}
+                      className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${
+                        isDone
+                          ? 'bg-emerald-600 text-white'
+                          : 'border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                      }`}
+                    >
+                      {isDone ? 'Bajarildi ✓' : 'Bajarilgan deb belgilash'}
+                    </button>
+                  </div>
+
+                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-50">
+                    {task.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                    {task.description}
+                  </p>
+
+                  <pre className="p-3.5 rounded-xl bg-slate-950 text-slate-100 text-xs font-mono overflow-x-auto leading-relaxed">
+                    <code>{task.starterCode}</code>
+                  </pre>
+
+                  {onAskAi && (
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onAskAi(
+                            `Shu kunlik vazifani qanday to'g'ri bajarishni ko'rsatib bering: ${task.title}`,
+                            `${task.description}\n\n${task.starterCode}`
+                          )
+                        }
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>Ustoz AI yordami</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </section>
