@@ -190,12 +190,12 @@ export function AiSearchSection({
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
               <Sparkles className="w-4 h-4" />
-              <span>Ustoz AI • {t.badge}</span>
+              <span>Ustoz AI • {(t?.badge ?? '')}</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50">
-              {t.title}
+              {(t?.title ?? '')}
             </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300">{t.subtitle}</p>
+            <p className="text-sm text-slate-600 dark:text-slate-300">{(t?.subtitle ?? '')}</p>
           </div>
           {onOpenCurriculum && (
             <button
@@ -204,7 +204,7 @@ export function AiSearchSection({
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
             >
               <BookOpen className="w-4 h-4" />
-              <span>{t.backToCurriculum}</span>
+              <span>{(t?.backToCurriculum ?? '')}</span>
             </button>
           )}
         </div>
@@ -240,7 +240,7 @@ export function AiSearchSection({
               type="text"
               value={queryText}
               onChange={(e) => setQueryText(e.target.value)}
-              placeholder={t.placeholder}
+              placeholder={(t?.placeholder ?? '')}
               className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
@@ -250,12 +250,12 @@ export function AiSearchSection({
             className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:opacity-50 text-white text-sm font-semibold shadow-sm cursor-pointer"
           >
             <Sparkles className="w-4 h-4" />
-            <span>{loading ? t.asking : t.askAi}</span>
+            <span>{loading ? (t?.asking ?? '') : (t?.askAi ?? '')}</span>
           </button>
         </form>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs text-slate-500 dark:text-slate-400 mr-1">{t.quickLabel}:</span>
+          <span className="text-xs text-slate-500 dark:text-slate-400 mr-1">{(t?.quickLabel ?? '')}:</span>
           {QUICK_TOPICS.map((item) => (
             <button
               key={item}
@@ -317,7 +317,7 @@ export function AiSearchSection({
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    {t.codeExample}
+                    {(t?.codeExample ?? '')}
                   </span>
                   <button
                     type="button"
@@ -386,7 +386,7 @@ export function AiSearchSection({
 
       {localLessonMatches.length > 0 && (
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-5 space-y-3">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50">{t.matchedLessons}</h3>
+          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50">{(t?.matchedLessons ?? '')}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {localLessonMatches.map((lesson) => (
               <div
@@ -404,7 +404,7 @@ export function AiSearchSection({
       )}
 
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-5 space-y-3">
-        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50">{t.glossaryMatches}</h3>
+        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50">{(t?.glossaryMatches ?? '')}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {localGlossaryMatches.map((item) => (
             <div

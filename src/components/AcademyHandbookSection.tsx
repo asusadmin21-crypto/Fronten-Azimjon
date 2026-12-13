@@ -1,3 +1,4 @@
+import { UI_STRINGS } from '../data/translations';
 import { AiSearchSection } from './AiSearchSection';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -1340,6 +1341,8 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
 
             <AiSearchSection
               language="uz"
+              t={UI_STRINGS.uz}
+              t={UI_STRINGS.uz}
               initialQuery={inlineHandbookAi.question}
               attachedContext={inlineHandbookAi.context}
               onClearContext={() => setInlineHandbookAi((prev) => ({ ...prev, context: '' }))}
