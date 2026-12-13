@@ -324,6 +324,11 @@ async function fetchLiveAiAnswer(question: string, context: string): Promise<str
 
 
 
+
+
+
+
+
 function generateInstantMentorAnswer(rawQuestion: string, rawContext: string): string {
   const q = (rawQuestion || '').trim();
   const ctx = (rawContext || '').trim();
@@ -333,15 +338,33 @@ function generateInstantMentorAnswer(rawQuestion: string, rawContext: string): s
     return 'Assalomu alaykum! Savolingizni yozing va «So‘rash» tugmasini bosing — men sizga aniq va tushunarli javob beraman.';
   }
 
-  if (/^(salom|assalom|hi|hello|privet)(\s+.*)?$/i.test(q)) {
+  // Strip leading greeting when followed by an actual question so the real question is answered
+  const withoutGreeting = q.replace(/^(salom|assalomu alaykum|assalom|hi|hello|privet)[,!s-]*/i, '').trim();
+  const effectiveQ = withoutGreeting || q;
+  const effLow = effectiveQ.toLowerCase();
+
+  if (/^(salom|assalomu alaykum|assalom|hi|hello|privet)[!.?]*$/i.test(q)) {
     return [
       'Assalomu alaykum! Ustoz AI tayyor.',
       '',
-      '• Qanday savol yoki mavzu bo‘yicha yordam kerak? Masalan: HTML, CSS, JavaScript, React, xatolarni tahlil qilish yoki boshqa kundalik/texnik savol yozishingiz mumkin.'
+      '• Qanday savol yoki mavzu bo‘yicha yordam kerak? Savolingizni yozing va «So‘rash» tugmasini bosing.'
     ].join('\n');
   }
 
-  if (/\bcobalt\b/i.test(low)) {
+  if (/ais*(ishlamay|javobs*bermay|xato)|ishlamayabdi|nimagas*ai/i.test(effLow)) {
+    return [
+      '❓ SAVOL: ' + q,
+      '',
+      '📘 JAVOB:',
+      'Jonli Gemini AI javob berishi uchun loyiha ildizidagi (.env) faylda VITE_GEMINI_API_KEY kaliti yozilgan bo‘lishi kerak:',
+      '1. Frontent SAYT papkasidagi .env faylni oching.',
+      '2. VITE_GEMINI_API_KEY=Sizning_Gemini_API_Kalitingiz ko‘rinishida saqlang.',
+      '3. Terminalda npm run dev ni qayta ishga tushiring va sahifani Ctrl + Shift + R bilan yangilang.',
+      '• Kalit kiritilmagan holatda ham tayyor mavzular bo‘yicha lokal javoblar ishlaydi, lekin har qanday erkin savolga to‘liq AI javobi uchun VITE_GEMINI_API_KEY zarur.'
+    ].join('\n');
+  }
+
+  if (/\bcobalt\b/i.test(effLow)) {
     return [
       '❓ SAVOL: ' + q,
       '',
@@ -352,7 +375,7 @@ function generateInstantMentorAnswer(rawQuestion: string, rawContext: string): s
     ].join('\n');
   }
 
-  if (/quyon/i.test(low)) {
+  if (/quyon/i.test(effLow)) {
     return [
       '❓ SAVOL: ' + q,
       '',
@@ -363,7 +386,7 @@ function generateInstantMentorAnswer(rawQuestion: string, rawContext: string): s
     ].join('\n');
   }
 
-  if (/kompyuter/i.test(low)) {
+  if (/kompyuter/i.test(effLow)) {
     return [
       '❓ SAVOL: ' + q,
       '',
@@ -373,7 +396,7 @@ function generateInstantMentorAnswer(rawQuestion: string, rawContext: string): s
     ].join('\n');
   }
 
-  if (/bahor/i.test(low)) {
+  if (/bahor/i.test(effLow)) {
     return [
       '❓ SAVOL: ' + q,
       '',
@@ -382,7 +405,7 @@ function generateInstantMentorAnswer(rawQuestion: string, rawContext: string): s
     ].join('\n');
   }
 
-  if (/\buy\b/i.test(low)) {
+  if (/\buy\b/i.test(effLow)) {
     return [
       '❓ SAVOL: ' + q,
       '',
@@ -391,7 +414,7 @@ function generateInstantMentorAnswer(rawQuestion: string, rawContext: string): s
     ].join('\n');
   }
 
-  if (/\bhtml\b|semantik|teg\b|form\b/i.test(low)) {
+  if (/\bhtml\b|semantik|teg\b|form\b/i.test(effLow)) {
     return [
       '❓ SAVOL: ' + q,
       '',
@@ -403,7 +426,7 @@ function generateInstantMentorAnswer(rawQuestion: string, rawContext: string): s
     ].join('\n');
   }
 
-  if (/box-sizing|box model|border-box|flex|grid|\bcss\b/i.test(low)) {
+  if (/box-sizing|box model|border-box|flex|grid|\bcss\b/i.test(effLow)) {
     return [
       '❓ SAVOL: ' + q,
       '',
@@ -415,7 +438,7 @@ function generateInstantMentorAnswer(rawQuestion: string, rawContext: string): s
     ].join('\n');
   }
 
-  if (/javascript|\bjs\b|massiv|array|filter|map|push|pop|===|==/i.test(low)) {
+  if (/javascript|\bjs\b|massiv|array|filter|map|push|pop|===|==/i.test(effLow)) {
     return [
       '❓ SAVOL: ' + q,
       '',
@@ -427,7 +450,7 @@ function generateInstantMentorAnswer(rawQuestion: string, rawContext: string): s
     ].join('\n');
   }
 
-  if (/react|usestate|useeffect|komponent|props/i.test(low)) {
+  if (/react|usestate|useeffect|komponent|props/i.test(effLow)) {
     return [
       '❓ SAVOL: ' + q,
       '',
@@ -439,10 +462,10 @@ function generateInstantMentorAnswer(rawQuestion: string, rawContext: string): s
     ].join('\n');
   }
 
-  const cleanTopic = q
+  const cleanTopic = effectiveQ
     .replace(/haqida(\s+ma['’]?lumot(\s+ber(ing)?)?)?/gi, '')
     .replace(/nima(\s+degani)?/gi, '')
-    .trim() || q;
+    .trim() || effectiveQ;
 
   return [
     '❓ SAVOL: ' + q,
