@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Sparkles,
   Copy,
@@ -13,6 +13,8 @@ import {
   EyeOff,
   Trash2,
   Plus,
+  Download,
+  Upload,
 } from 'lucide-react';
 import {
   ERROR_FIXES,
@@ -46,6 +48,13 @@ interface DailyTaskItem {
 
 const SNIPPETS_STORAGE_KEY = 'fc_user_snippets_v1';
 const DAILY_DONE_STORAGE_KEY = 'fc_daily_tasks_done_v1';
+const CATEGORIES: Array<'Barchasi' | UserSnippet['category']> = [
+  'Barchasi',
+  'HTML',
+  'CSS',
+  'JavaScript',
+  'DOM / Fetch',
+];
 
 const DEFAULT_SNIPPETS: UserSnippet[] = [
   {
@@ -103,6 +112,10 @@ const DAILY_TASKS: DailyTaskItem[] = [
   },
 ];
 
+function isValidCategory(val: unknown): val is UserSnippet['category'] {
+  return val === 'HTML' || val === 'CSS' || val === 'JavaScript' || val === 'DOM / Fetch';
+}
+
 function readSnippets(): UserSnippet[] {
   try {
     const raw = localStorage.getItem(SNIPPETS_STORAGE_KEY);
@@ -135,6 +148,9 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
   const [snipTitle, setSnipTitle] = useState('');
   const [snipCategory, setSnipCategory] = useState<UserSnippet['category']>('JavaScript');
   const [snipCode, setSnipCode] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<'Barchasi' | UserSnippet['category']>('Barchasi');
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [completedTaskIds, setCompletedTaskIds] = useState<string[]>(() => readCompletedTasks());
 
@@ -188,14 +204,17 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
   }, [q]);
 
   const filteredSnippets = useMemo(() => {
-    if (!q) return snippets;
-    return snippets.filter(
-      (s) =>
+    return snippets.filter((s) => {
+      const matchesCat = selectedCategory === 'Barchasi' || s.category === selectedCategory;
+      if (!matchesCat) return false;
+      if (!q) return true;
+      return (
         s.title.toLowerCase().includes(q) ||
         s.category.toLowerCase().includes(q) ||
         s.code.toLowerCase().includes(q)
-    );
-  }, [q, snippets]);
+      );
+    });
+  }, [q, snippets, selectedCategory]);
 
   const handleCopy = async (text: string, id: string) => {
     try {
@@ -225,10 +244,63 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
     setSnippets((prev) => [item, ...prev]);
     setSnipTitle('');
     setSnipCode('');
+    setStatusMessage('Kod daftarga qo‘shildi.');
   };
 
   const handleDeleteSnippet = (id: string) => {
     setSnippets((prev) => prev.filter((s) => s.id !== id));
+  };
+
+  const handleExportSnippets = () => {
+    const payload = JSON.stringify(snippets, null, 2);
+    const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `frontend-kod-daftari-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    setStatusMessage(`${snippets.length} ta kod JSON fayl qilib yuklab olindi.`);
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!Array.isArray(parsed)) {
+        setStatusMessage('Fayl formati noto‘g‘ri: massiv kutilyapti.');
+        return;
+      }
+      const validItems: UserSnippet[] = parsed
+        .filter((row) => row && typeof row.title === 'string' && typeof row.code === 'string')
+        .map((row, idx) => ({
+          id: typeof row.id === 'string' && row.id ? row.id : `imported-${Date.now()}-${idx}`,
+          title: row.title.trim(),
+          category: isValidCategory(row.category) ? row.category : 'JavaScript',
+          code: row.code,
+        }))
+        .filter((item) => item.title.length > 0 && item.code.trim().length > 0);
+
+      if (validItems.length === 0) {
+        setStatusMessage('Fayldan yaroqli kodlar topilmadi.');
+        return;
+      }
+
+      setSnippets((prev) => {
+        const existingCodes = new Set(prev.map((x) => `${x.title}::${x.code}`));
+        const uniqueNew = validItems.filter((x) => !existingCodes.has(`${x.title}::${x.code}`));
+        setStatusMessage(`${uniqueNew.length} ta yangi kod daftarga qo‘shildi.`);
+        return [...uniqueNew, ...prev];
+      });
+    } catch {
+      setStatusMessage('JSON faylni o‘qishda xatolik yuz berdi.');
+    } finally {
+      e.target.value = '';
+    }
   };
 
   const toggleTaskDone = (id: string) => {
@@ -526,6 +598,57 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
 
       {subTab === 'snippets' && (
         <div className="space-y-5">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+            <div className="flex flex-wrap gap-1.5">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
+                    selectedCategory === cat
+                      ? 'bg-indigo-600 text-white'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json,application/json"
+                onChange={(e) => void handleImportFile(e)}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>JSON fayldan yuklash</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleExportSnippets}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Barcha kodlarni JSON qilib yuklab olish</span>
+              </button>
+            </div>
+
+            {statusMessage && (
+              <p className="w-full text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                {statusMessage}
+              </p>
+            )}
+          </div>
+
           <form
             onSubmit={handleAddSnippet}
             className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-5 space-y-3 shadow-sm"
