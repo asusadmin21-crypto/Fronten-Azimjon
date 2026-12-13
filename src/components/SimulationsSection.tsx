@@ -231,7 +231,8 @@ const LOOP_SCENARIOS: LoopScenario[] = [
   },
 ];
 
-export function SimulationsSection({ lang }: SimulationsSectionProps) {
+export function SimulationsSection({ lang,
+  onAskAi, }: SimulationsSectionProps) {
   const t = UI_STRINGS[lang].simulations;
   const [activeTab, setActiveTab] = useState<SimTab>('dom');
 
