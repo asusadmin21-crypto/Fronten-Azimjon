@@ -4,9 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="bb331534-7f55-4183-9873-1c5511065f73" name="Changes" comment="Frontent sayti">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-    </list>
+    <list default="true" id="bb331534-7f55-4183-9873-1c5511065f73" name="Changes" comment="Frontent sayti" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -216,7 +214,7 @@
       <workItem from="1797098054677" duration="1662000" />
       <workItem from="1797106458462" duration="1446000" />
       <workItem from="1797151442593" duration="1593000" />
-      <workItem from="1797159419049" duration="7188000" />
+      <workItem from="1797159419049" duration="7814000" />
     </task>
     <task id="LOCAL-00001" summary="Frontent sayt">
       <option name="closed" value="true" />
