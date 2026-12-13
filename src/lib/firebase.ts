@@ -1,8 +1,9 @@
-import { initializeApp } from 'firebase/app';
 import {
+  browserLocalPersistence,
   getAuth,
-  GoogleAuthProvider,
   getRedirectResult,
+  GoogleAuthProvider,
+  setPersistence,
   signInWithPopup,
   signInWithRedirect,
   signOut,
@@ -30,16 +31,10 @@ import type { TrackId } from '../types/learning';
 
 export const ADMIN_EMAIL = 'asusadmin21@gmail.com';
 
-const resolvedFirebaseConfig =
-  typeof window !== 'undefined' &&
-  window.location.protocol === 'https:' &&
-  window.location.hostname !== 'localhost'
-    ? { ...firebaseConfig, authDomain: window.location.hostname }
-    : firebaseConfig;
-
-const app = initializeApp(resolvedFirebaseConfig);
+const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
+void setPersistence(auth, browserLocalPersistence).catch(() => {});
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
@@ -150,26 +145,42 @@ function makeInvitedDocId(email: string): string {
 
 function isInAppBrowser(): boolean {
   const ua = navigator.userAgent || '';
-  return /Telegram|Instagram|FBAN|FBAV|WhatsApp/i.test(ua);
+  return /Telegram|Instagram|FBAN|FBAV|WhatsApp|TikTok|BytedanceWebview|Musical_ly|Line|MicroMessenger|wv\)/i.test(
+    ua
+  );
+}
+
+function isAndroidDevice(): boolean {
+  return /Android/i.test(navigator.userAgent || '');
 }
 
 function isIosDevice(): boolean {
   return (
-    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   );
 }
 
+function tryOpenInAndroidChrome(): void {
+  try {
+    const cleanUrl = window.location.href.replace(/^https?:\/\//i, '');
+    window.location.href = `intent://${cleanUrl}#Intent;scheme=https;package=com.android.chrome;end`;
+  } catch {
+    // Ignore intent errors
+  }
+}
+
 export async function signInWithGmail(): Promise<User | null> {
   if (isInAppBrowser()) {
+    if (isAndroidDevice()) {
+      tryOpenInAndroidChrome();
+      throw new Error(
+        "Telegram yoki Instagram ichida Gmail bilan kirib bo'lmaydi. Yuqori o'ng burchakdagi 3 nuqtani bosib 'Open in Chrome' orqali oching."
+      );
+    }
     throw new Error(
-      "Telegram yoki Instagram ichida Gmail bilan kirib bo'lmaydi. Sahifani Safari brauzerida oching."
+      "Telegram yoki Instagram ichida Gmail bilan kirib bo'lmaydi. Pastki o'ng burchakdagi Safari (kompas) belgisini bosib oching."
     );
-  }
-
-  if (isIosDevice()) {
-    await signInWithRedirect(auth, googleProvider);
-    return null;
   }
 
   try {
@@ -177,9 +188,15 @@ export async function signInWithGmail(): Promise<User | null> {
     return credential.user;
   } catch (err: unknown) {
     const code = (err as { code?: string })?.code || '';
+    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+      return null;
+    }
     if (
+      isIosDevice() ||
+      isAndroidDevice() ||
       code === 'auth/popup-blocked' ||
-      code === 'auth/operation-not-supported-in-this-environment'
+      code === 'auth/operation-not-supported-in-this-environment' ||
+      code === 'auth/internal-error'
     ) {
       await signInWithRedirect(auth, googleProvider);
       return null;
@@ -192,7 +209,6 @@ export async function completeRedirectSignIn(): Promise<User | null> {
   const result = await getRedirectResult(auth);
   return result?.user ?? null;
 }
-
 export async function signOutAccount(): Promise<void> {
   await signOut(auth);
 }
