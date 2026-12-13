@@ -109,17 +109,7 @@ export function AiSearchSection({
         codeExample: typeof data.codeExample === 'string' ? data.codeExample : '',
       };
       setAiResult(parsed);
-      setChatHistory([
-        { role: 'user', text: q },
-        {
-          role: 'assistant',
-          text: `${parsed.title}\n\n${parsed.summary}${
-            parsed.practicalPoints.length
-              ? `\n\n• ${parsed.practicalPoints.join('\n• ')}`
-              : ''
-          }`,
-        },
-      ]);
+      setChatHistory([]);
     } catch (err) {
       setErrorMsg(
         err instanceof Error
@@ -175,13 +165,7 @@ export function AiSearchSection({
         data.codeExample ? `\n\`\`\`\n${data.codeExample}\n\`\`\`` : '',
       ].filter(Boolean);
 
-      setChatHistory([
-        ...nextHistory,
-        {
-          role: 'assistant',
-          text: replyParts.join('\n\n') || 'Javob olindi.',
-        },
-      ]);
+      setChatHistory([]);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Suhbatda xatolik yuz berdi.');
     } finally {
@@ -362,7 +346,8 @@ export function AiSearchSection({
               </div>
 
               <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-                {chatHistory.map((msg, i) => (
+                {chatHistory.length > 0 && (
+          <div className="space-y-3">{chatHistory.map((msg, i) => (
                   <div
                     key={i}
                     className={`p-3 rounded-xl text-xs sm:text-sm whitespace-pre-line ${
@@ -373,7 +358,8 @@ export function AiSearchSection({
                   >
                     {msg.text}
                   </div>
-                ))}
+                ))}</div>
+        )}
               </div>
 
               <form onSubmit={(e) => void handleSendFollowUp(e)} className="flex gap-2">
