@@ -27,6 +27,7 @@ import { SimulationsSection } from './components/SimulationsSection';
 import { CodeLabSection, type DeviceMode } from './components/CodeLabSection';
 import { MasteryTrainerSection } from './components/MasteryTrainerSection';
 import { AiSearchSection } from './components/AiSearchSection';
+import { AcademyHandbookSection } from './components/AcademyHandbookSection';
 import { AdminPanelSection } from './components/AdminPanelSection';
 import { LESSONS } from './data/curriculum';
 import { CODE_CHALLENGES, EXAM_QUESTIONS } from './data/challenges';
@@ -708,7 +709,7 @@ function FrontendCoreApp() {
 
                 <button
                   type="button"
-                  onClick={() => setActiveSection('search')}
+                  onClick={() => setActiveSection('handbook')}
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs sm:text-sm font-semibold bg-white dark:bg-white/[0.06] border border-slate-200 dark:border-white/15 text-slate-800 dark:text-slate-100 hover:border-indigo-400 transition-colors cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4 text-purple-400" />
@@ -961,7 +962,7 @@ function FrontendCoreApp() {
               solvedLabs={solvedLabs}
             />
           )}
-          {activeSection === 'search' && (
+          {activeSection === 'handbook' ? null : activeSection === 'search' && (
             <AiSearchSection
               lang={lang}
               onOpenCurriculum={() => setActiveSection('curriculum')}
