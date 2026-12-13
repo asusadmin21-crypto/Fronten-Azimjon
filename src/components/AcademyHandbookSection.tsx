@@ -25,6 +25,7 @@ import {
   MINI_PROJECTS,
 } from '../data/academyHandbook';
 import { Language } from '../types/learning';
+import { ExtraPracticeTab, ExtraPracticeTools } from './ExtraPracticeTools';
 
 interface AcademyHandbookSectionProps {
   lang: Language;
@@ -39,7 +40,8 @@ type SubTab =
   | 'daily'
   | 'cheatsheet'
   | 'debugger'
-  | 'mock';
+  | 'mock'
+  | ExtraPracticeTab;
 
 interface UserSnippet {
   id: string;
@@ -1176,6 +1178,15 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
             </div>
           )}
         </div>
+      )}
+      {(subTab === 'sandbox' || subTab === 'drills' || subTab === 'checklist' || subTab === 'stats') && (
+        <ExtraPracticeTools
+          activeExtraTab={subTab}
+          snippetsCount={snippets.length}
+          dailyCompletedCount={completedTaskIds.length}
+          dailyTotalCount={DAILY_TASKS.length}
+          onAskAi={onAskAi}
+        />
       )}
     </section>
   );
