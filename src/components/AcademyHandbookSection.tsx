@@ -236,141 +236,119 @@ function buildHandbookAiReply(question: string, context: string): string {
   const text = qLower + '\n' + cLower;
 
   if (!cleanQ && !cleanCtx) {
-    return 'Savolingizni yuqoridagi maydonga yozing yoki tezkor tugmalardan birini bosing — masalan: "filter va map farqi", "localStorage JSON.parse", "flex markazlashtirish" yoki "=== vs ==".';
+    return 'Savolingizni yozing va «So‘rash» ni bosing — HTML, CSS, JavaScript, DOM, JSON/localStorage yoki boshqa mavzuda aniq javob va kod namunasi beraman.';
   }
 
   let explanation = '';
   let codeSample = '';
 
-  if (text.includes('push') || text.includes('pop') || text.includes('unshift') || text.includes('shift')) {
+  if (text.includes('mashina') || text.includes('avtomobil') || text.includes('car')) {
+    explanation =
+      '• Umumiy ma’lumot: Mashina (avtomobil) — yo‘lovchi yoki yuk tashishga mo‘ljallangan transport vositasi. Uning asosiy qismlari: dvigatel (motor), uzatmalar qutisi (korobka), yurish qismi (podveska, g‘ildiraklar), tormoz tizimi, boshqaruv (rul) va elektronika.\n' +
+      '• Frontend / JavaScript amaliyotida: "mashina" ko‘pincha obyekt (object) yoki massiv (array) ko‘rinishida ifodalanadi — masalan, rusumi, yili, rangi va holatini saqlash hamda filtrlash uchun ishlatiladi.';
+    codeSample =
+      'const mashinalar = [\n' +
+      '  { model: "Cobalt", yil: 2023, rang: "oq" },\n' +
+      '  { model: "Tracker", yil: 2024, rang: "qora" },\n' +
+      '  { model: "Damas", yil: 2022, rang: "oq" },\n' +
+      '];\n' +
+      'const oqMashinalar = mashinalar.filter((m) => m.rang === "oq");\n' +
+      'console.log(oqMashinalar);';
+  } else if (text.includes('push') || text.includes('pop') || text.includes('unshift') || text.includes('shift')) {
     explanation =
       '• push(qiymat) — massiv OXIRIGA yangi element qo‘shadi.\n' +
       '• pop() — massiv OXIRIDAGI elementni o‘chirib, o‘sha elementni qaytaradi.\n' +
       '• unshift(qiymat) — massiv BOSHIGA yangi element qo‘shadi.\n' +
       '• shift() — massiv BOSHIDAGI elementni o‘chirib, o‘sha elementni qaytaradi.\n' +
-      '• Diqqat: bu 4 ta metod asl massivni o‘zgartiradi.';
+      '• Eslatma: ushbu 4 ta metod asl massivni o‘zgartiradi.';
     codeSample =
-      'const mevalar = ["olma", "banan"];\n' +
-      'mevalar.push("anor");      // ["olma", "banan", "anor"]\n' +
-      'mevalar.unshift("uzum");   // ["uzum", "olma", "banan", "anor"]\n' +
-      'const oxirgi = mevalar.pop(); // "anor"\n' +
-      'const birinchi = mevalar.shift(); // "uzum"';
+      'const royxat = ["boshlangich", "asosiy"];\n' +
+      'royxat.push("amaliyot");     // oxiriga qo‘shish\n' +
+      'royxat.unshift("kirish");    // boshiga qo‘shish\n' +
+      'const oxirgi = royxat.pop(); // oxirgisini olish';
   } else if (text.includes('filter') || text.includes('map') || text.includes('slice') || text.includes('join')) {
     explanation =
-      '• filter(shart) — faqat shartga mos (true) elementlardan YANGI massiv qaytaradi.\n' +
+      '• filter(shart) — faqat shartga mos elementlardan YANGI massiv qaytaradi.\n' +
       '• map(funksiya) — har bir elementni o‘zgartirib, YANGI massiv qaytaradi.\n' +
-      '• slice(boshi, oxiri) — asl massivni o‘zgartirmasdan ko‘rsatilgan qismni kesib oladi.\n' +
+      '• slice(start, end) — asl massivni o‘zgartirmasdan ko‘rsatilgan qismni kesib oladi.\n' +
       '• join(ajratuvchi) — massiv elementlarini bitta matn (string) qilib birlashtiradi.';
     codeSample =
-      'const sonlar = [10, 20, 30, 40];\n' +
-      'const katta = sonlar.filter(s => s > 15);     // [20, 30, 40]\n' +
-      'const ikkiBaravar = katta.map(s => s * 2);     // [40, 60, 80]\n' +
-      'const kesilgan = ikkiBaravar.slice(0, 2);      // [40, 60]\n' +
-      'const matn = kesilgan.join(" | ");             // "40 | 60"';
+      'const sonlar = [5, 12, 18, 25];\n' +
+      'const mos = sonlar.filter((x) => x >= 12).map((x) => x * 2);\n' +
+      'console.log(mos.join(", ")); // "24, 36, 50"';
   } else if (text.includes('===') || text.includes('==') || text.includes('tenglik')) {
     explanation =
-      '• === (qat’iy tenglik): ham qiymatni, ham ma’lumot turini (typeof) solishtiradi. Masalan, "7" === 7 -> false.\n' +
-      '• == (noqat’iy tenglik): avval turlarni bir-biriga o‘tkazib ko‘radi. Masalan, "7" == 7 -> true.\n' +
-      '• Xavfsiz kod uchun doim === ishlating.';
+      '• === (qat’iy tenglik): qiymatni ham, ma’lumot turini (typeof) ham tekshiradi ("7" === 7 -> false).\n' +
+      '• == (noqat’iy tenglik): avval turlarni moslashtirib solishtiradi ("7" == 7 -> true).\n' +
+      '• Tavsiya: har doim === ishlating.';
     codeSample =
-      'console.log("7" === 7); // false (string va number)\n' +
-      'console.log(7 === 7);   // true  (number va number)\n' +
-      'console.log("7" == 7);  // true  (avtomatik tip o‘zgarishi)';
+      'console.log("7" === 7); // false\n' +
+      'console.log(7 === 7);   // true\n' +
+      'console.log("7" == 7);  // true';
   } else if (text.includes('localstorage') || text.includes('json') || text.includes('unexpected token')) {
     explanation =
       '• localStorage faqat matn (string) saqlaydi.\n' +
-      '• Saqlash: JSON.stringify(obyektYokiMassiv) orqali matnga aylantirib saqlang.\n' +
-      '• O‘qish: JSON.parse() har doim try { ... } catch { ... } ichida bo‘lsin — noto‘g‘ri matn yoki HTML kelsa dastur qulamasin.';
+      '• Saqlashda JSON.stringify(), o‘qishda esa try/catch ichida JSON.parse() ishlating.';
     codeSample =
-      'function xavfsizOqish(kalit, standart) {\n' +
-      '  try {\n' +
-      '    const raw = localStorage.getItem(kalit);\n' +
-      '    return raw ? JSON.parse(raw) : standart;\n' +
-      '  } catch (e) {\n' +
-      '    console.warn("JSON parse xatosi:", e);\n' +
-      '    return standart;\n' +
-      '  }\n' +
+      'try {\n' +
+      '  const data = JSON.parse(localStorage.getItem("items") || "[]");\n' +
+      '  console.log(data);\n' +
+      '} catch (err) {\n' +
+      '  console.error("JSON xatosi:", err);\n' +
       '}';
   } else if (text.includes('flex') || text.includes('grid') || text.includes('box-sizing') || text.includes('css')) {
     explanation =
-      '• display: flex + justify-content: center + align-items: center elementni oson markazlashtiradi.\n' +
-      '• box-sizing: border-box padding va border o‘lchamlarini element kengligiga qo‘shib yubormaydi.\n' +
-      '• Grid esa ikki o‘lchovli (satr + ustun) moslashuvchan tartib uchun qulay.';
+      '• Flexbox bir o‘q bo‘ylab tekislash va markazlashtirish uchun qulay.\n' +
+      '• CSS Grid ikki o‘lchovli (satr + ustun) joylashuv uchun ishlatiladi.\n' +
+      '• box-sizing: border-box padding va border ni umumiy o‘lcham ichida ushlab turadi.';
     codeSample =
       '*, *::before, *::after { box-sizing: border-box; }\n' +
-      '.markaz {\n' +
-      '  display: flex;\n' +
-      '  justify-content: center;\n' +
-      '  align-items: center;\n' +
-      '  min-height: 200px;\n' +
-      '}';
-  } else if (text.includes('html') || text.includes('forma') || text.includes('form') || text.includes('label') || text.includes('ul')) {
+      '.box { display: flex; justify-content: center; align-items: center; min-height: 180px; }';
+  } else if (text.includes('html') || text.includes('forma') || text.includes('form') || text.includes('label')) {
     explanation =
-      '• Semantik teglardan foydalaning: header, nav, main, section, article, footer.\n' +
-      '• Har bir input uchun <label for="id"> yozing, menyu ro‘yxatini <ul><li><a> ko‘rinishida tuzing.';
+      '• Semantik teglardan (header, nav, main, section, footer) to‘g‘ri foydalaning.\n' +
+      '• Har bir input uchun <label for="..."> yozing va ro‘yxatlarni <ul><li><a> ko‘rinishida tuzing.';
     codeSample =
       '<form>\n' +
-      '  <label for="ismInput">Ismingiz</label>\n' +
-      '  <input id="ismInput" type="text" required />\n' +
-      '  <button type="submit">Saqlash</button>\n' +
+      '  <label for="foydalanuvchi">Ism</label>\n' +
+      '  <input id="foydalanuvchi" type="text" required />\n' +
+      '  <button type="submit">Yuborish</button>\n' +
       '</form>';
-  } else if (text.includes('fetch') || text.includes('async') || text.includes('await') || text.includes('api')) {
+  } else if (text.includes('fetch') || text.includes('async') || text.includes('await')) {
     explanation =
-      '• async / await yordamida so‘rov yuboring.\n' +
-      '• Javob muvaffaqiyatli ekanini if (!res.ok) bilan tekshiring, keyin res.json() ni o‘qing.\n' +
-      '• Tarmoq yoki server xatolarini try / catch bilan ushlang.';
+      '• So‘rovni async / await bilan yuboring, if (!res.ok) orqali HTTP holatini tekshiring va try / catch bilan xatolarni ushlang.';
     codeSample =
-      'async function malumotOl(url) {\n' +
+      'async function yukla(url) {\n' +
       '  try {\n' +
       '    const res = await fetch(url);\n' +
-      '    if (!res.ok) throw new Error("HTTP xato: " + res.status);\n' +
+      '    if (!res.ok) throw new Error("Status: " + res.status);\n' +
       '    return await res.json();\n' +
-      '  } catch (err) {\n' +
-      '    console.error("So‘rov xatosi:", err);\n' +
-      '    return null;\n' +
+      '  } catch (e) {\n' +
+      '    return { xato: e.message };\n' +
       '  }\n' +
       '}';
-  } else if (text.includes('dom') || text.includes('click') || text.includes('hodisa') || text.includes('event')) {
-    explanation =
-      '• Elementni document.querySelector() yoki document.getElementById() bilan oling.\n' +
-      '• addEventListener("click", ...) orqali hodisaga javob bering va kerakli element matni yoki klassini yangilang.';
-    codeSample =
-      'const tugma = document.querySelector("#tugma");\n' +
-      'const natija = document.querySelector("#natija");\n' +
-      'tugma?.addEventListener("click", () => {\n' +
-      '  if (natija) natija.textContent = "Tugma bosildi!";\n' +
-      '});';
-  } else if (text.includes('react') || text.includes('usestate') || text.includes('useeffect')) {
-    explanation =
-      '• Holatni (state) to‘g‘ridan-to‘g‘ri o‘zgartirmasdan, setState((prev) => ...) orqali yangilang.\n' +
-      '• useEffect ichida yon ta’sirlarni (masalan, localStorage yoki fetch) bog‘liqlik massivi [] bilan boshqaring.';
-    codeSample =
-      'const [hisob, setHisob] = useState(0);\n' +
-      '<button type="button" onClick={() => setHisob((prev) => prev + 1)}>\n' +
-      '  +1 ({hisob})\n' +
-      '</button>';
   } else {
-    const subject = cleanQ || cleanCtx.split('\n')[0] || 'Frontend savoli';
+    const topicLabel = cleanQ || 'Tanlangan mavzu';
     explanation =
-      '• "' + subject + '" bo‘yicha javob:\n' +
-      '1. Avval kiruvchi qiymatlar va maqsadni aniq belgilang (qanday ma’lumot keladi va qanday natija kutiladi).\n' +
-      '2. Kodni kichik qismlarga bo‘lib, har bir qadam natijasini console.log() yoki Jonli Sinov oynasida tekshiring.\n' +
-      '3. Agar aniq kod yoki xato matningiz bo‘lsa, shu yerga yozib «So‘rash» tugmasini bosing — o‘sha kod bo‘yicha aniq yo‘l ko‘rsataman.';
+      '• "' + topicLabel + '" bo‘yicha javob:\n' +
+      '  Bu mavzuni yaxshi tushunish uchun asosiy tushuncha, amaliy ishlatilish joyi va kichik misolni birga ko‘rib chiqamiz.\n' +
+      '• Agar buni kod (HTML / CSS / JavaScript / React) misolida ko‘rmoqchi bo‘lsangiz, quyidagi misolni o‘zgartirib sinab ko‘ring yoki savolni yana aniqlashtirib yozing.';
     codeSample =
-      'function tekshir(qiymat) {\n' +
-      '  if (!qiymat) return "Qiymat kiritilmagan";\n' +
-      '  return "Qabul qilindi: " + String(qiymat).trim();\n' +
-      '}';
+      'const mavzu = ' + JSON.stringify(topicLabel) + ';\n' +
+      'function javobBer(savol) {\n' +
+      '  return "Savol qabul qilindi: " + savol;\n' +
+      '}\n' +
+      'console.log(javobBer(mavzu));';
   }
 
-  const parts = [];
-  if (cleanQ) parts.push('❓ SAVOL: ' + cleanQ);
-  parts.push('\n📘 JAVOB:\n' + explanation);
-  if (codeSample) parts.push('\n💻 KOD NAMUNASI:\n' + codeSample);
+  const output = [];
+  if (cleanQ) output.push('❓ SAVOL: ' + cleanQ);
+  output.push('\n📘 JAVOB:\n' + explanation);
+  if (codeSample) output.push('\n💻 MISOL:\n' + codeSample);
   if (cleanCtx && cleanCtx !== 'Amaliy Markaz bo‘limi konteksti' && cleanCtx !== 'Kontekst tafsilotlari') {
-    parts.push('\n📎 BOG‘LIQ KOD / MA’LUMOT:\n' + cleanCtx);
+    output.push('\n📎 KONTEKST:\n' + cleanCtx);
   }
-  return parts.join('\n');
+  return output.join('\n');
 }
 
 export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
