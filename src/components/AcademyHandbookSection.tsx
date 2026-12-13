@@ -228,127 +228,83 @@ function readCompletedTasks(): string[] {
 }
 
 
-function buildHandbookAiReply(question: string, context: string): string {
+function buildSmartFallbackReply(question: string, context: string): string {
+  const q = (question || '').trim();
+  const ctx = (context || '').trim();
+  const combined = (q + ' ' + ctx).toLowerCase();
+
+  if (combined.includes('non')) {
+    return [
+      '❓ SAVOL: ' + (q || 'Non haqida ma’lumot'),
+      '',
+      '📘 JAVOB:',
+      'Non — un, suv, tuz va achitqi (xamirturush yoki tabiiy achitqi) qorishmasidan tayyorlanadigan, pishirilgan asosiy oziq-ovqat mahsuloti. U inson ratsionida uglevodlar, o‘simlik oqsili va energiya manbai hisoblanadi.',
+      '• Turlari: bug‘doy noni, javdar (xrust/qora) non, obi non / patir, lavash, baton va ko‘p donli nonlar.',
+      '• Tayyorlash bosqichlari: xamir qorish -> oshirish (fermentatsiya) -> shakllantirish -> pishirish -> sovitish.',
+      '• Saqlash: havo o‘tkazmaydigan idish yoki mato/qog‘oz qopda saqlansa, tez qotib qolmaydi va mog‘orlashning oldi olinadi.'
+    ].join('\n');
+  }
+
+  if (combined.includes('mashina') || combined.includes('avtomobil') || combined.includes('car')) {
+    return [
+      '❓ SAVOL: ' + (q || 'Mashina haqida ma’lumot'),
+      '',
+      '📘 JAVOB:',
+      'Mashina (avtomobil) — odamlar va yuklarni tashishga mo‘ljallangan g‘ildirakli transport vositasi.',
+      '• Asosiy tizimlari: dvigatel, uzatmalar qutisi, yurish qismi (podveska), tormoz tizimi, rul boshqaruvi va elektr/boshqaruv bloklari.',
+      '• Dasturlash / JS amaliyotida: mashina ko‘pincha obyekt { model, yil, rang } yoki massiv ko‘rinishida saqlanadi va filtrlash/saralash mashqlarida ishlatiladi.'
+    ].join('\n');
+  }
+
+  return [
+    '❓ SAVOL: ' + (q || 'Savol'),
+    '',
+    '📘 JAVOB:',
+    'Hozir tashqi AI xizmatiga ulanish tekshirilmoqda. Agar .env faylida VITE_GEMINI_API_KEY sozlangan bo‘lsa, «So‘rash» tugmasini bosganingizda to‘g‘ridan-to‘g‘ri AI dan jonli javob qaytadi.',
+    ctx ? ('\n📎 KONTEKST:\n' + ctx) : ''
+  ].join('\n');
+}
+
+async function fetchLiveAiAnswer(question: string, context: string): Promise<string> {
   const cleanQ = (question || '').trim();
   const cleanCtx = (context || '').trim();
-  const qLower = cleanQ.toLowerCase();
-  const cLower = cleanCtx.toLowerCase();
-  const text = qLower + '\n' + cLower;
+  const promptText = cleanCtx
+    ? ('Savol: ' + cleanQ + '\n\nKontekst / Kod:\n' + cleanCtx + '\n\nO‘zbek tilida aniq, tushunarli va foydali javob bering.')
+    : (cleanQ + '\n\nO‘zbek tilida aniq, tushunarli va foydali javob bering.');
 
-  if (!cleanQ && !cleanCtx) {
-    return 'Savolingizni yozing va «So‘rash» ni bosing — HTML, CSS, JavaScript, DOM, JSON/localStorage yoki boshqa mavzuda aniq javob va kod namunasi beraman.';
+  const apiKey = (typeof import.meta !== 'undefined' && import.meta.env && (import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.VITE_API_KEY));
+  if (apiKey && typeof fetch === 'function') {
+    try {
+      const response = await fetch(
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(String(apiKey)),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }],
+          }),
+        }
+      );
+      if (response.ok) {
+        const data = await response.json();
+        const candidateText =
+          data &&
+          data.candidates &&
+          data.candidates[0] &&
+          data.candidates[0].content &&
+          data.candidates[0].content.parts &&
+          data.candidates[0].content.parts[0] &&
+          data.candidates[0].content.parts[0].text;
+        if (typeof candidateText === 'string' && candidateText.trim().length > 0) {
+          return candidateText.trim();
+        }
+      }
+    } catch {
+      // Fall back to local smart answer if network/API call fails
+    }
   }
 
-  let explanation = '';
-  let codeSample = '';
-
-  if (text.includes('mashina') || text.includes('avtomobil') || text.includes('car')) {
-    explanation =
-      '• Umumiy ma’lumot: Mashina (avtomobil) — yo‘lovchi yoki yuk tashishga mo‘ljallangan transport vositasi. Uning asosiy qismlari: dvigatel (motor), uzatmalar qutisi (korobka), yurish qismi (podveska, g‘ildiraklar), tormoz tizimi, boshqaruv (rul) va elektronika.\n' +
-      '• Frontend / JavaScript amaliyotida: "mashina" ko‘pincha obyekt (object) yoki massiv (array) ko‘rinishida ifodalanadi — masalan, rusumi, yili, rangi va holatini saqlash hamda filtrlash uchun ishlatiladi.';
-    codeSample =
-      'const mashinalar = [\n' +
-      '  { model: "Cobalt", yil: 2023, rang: "oq" },\n' +
-      '  { model: "Tracker", yil: 2024, rang: "qora" },\n' +
-      '  { model: "Damas", yil: 2022, rang: "oq" },\n' +
-      '];\n' +
-      'const oqMashinalar = mashinalar.filter((m) => m.rang === "oq");\n' +
-      'console.log(oqMashinalar);';
-  } else if (text.includes('push') || text.includes('pop') || text.includes('unshift') || text.includes('shift')) {
-    explanation =
-      '• push(qiymat) — massiv OXIRIGA yangi element qo‘shadi.\n' +
-      '• pop() — massiv OXIRIDAGI elementni o‘chirib, o‘sha elementni qaytaradi.\n' +
-      '• unshift(qiymat) — massiv BOSHIGA yangi element qo‘shadi.\n' +
-      '• shift() — massiv BOSHIDAGI elementni o‘chirib, o‘sha elementni qaytaradi.\n' +
-      '• Eslatma: ushbu 4 ta metod asl massivni o‘zgartiradi.';
-    codeSample =
-      'const royxat = ["boshlangich", "asosiy"];\n' +
-      'royxat.push("amaliyot");     // oxiriga qo‘shish\n' +
-      'royxat.unshift("kirish");    // boshiga qo‘shish\n' +
-      'const oxirgi = royxat.pop(); // oxirgisini olish';
-  } else if (text.includes('filter') || text.includes('map') || text.includes('slice') || text.includes('join')) {
-    explanation =
-      '• filter(shart) — faqat shartga mos elementlardan YANGI massiv qaytaradi.\n' +
-      '• map(funksiya) — har bir elementni o‘zgartirib, YANGI massiv qaytaradi.\n' +
-      '• slice(start, end) — asl massivni o‘zgartirmasdan ko‘rsatilgan qismni kesib oladi.\n' +
-      '• join(ajratuvchi) — massiv elementlarini bitta matn (string) qilib birlashtiradi.';
-    codeSample =
-      'const sonlar = [5, 12, 18, 25];\n' +
-      'const mos = sonlar.filter((x) => x >= 12).map((x) => x * 2);\n' +
-      'console.log(mos.join(", ")); // "24, 36, 50"';
-  } else if (text.includes('===') || text.includes('==') || text.includes('tenglik')) {
-    explanation =
-      '• === (qat’iy tenglik): qiymatni ham, ma’lumot turini (typeof) ham tekshiradi ("7" === 7 -> false).\n' +
-      '• == (noqat’iy tenglik): avval turlarni moslashtirib solishtiradi ("7" == 7 -> true).\n' +
-      '• Tavsiya: har doim === ishlating.';
-    codeSample =
-      'console.log("7" === 7); // false\n' +
-      'console.log(7 === 7);   // true\n' +
-      'console.log("7" == 7);  // true';
-  } else if (text.includes('localstorage') || text.includes('json') || text.includes('unexpected token')) {
-    explanation =
-      '• localStorage faqat matn (string) saqlaydi.\n' +
-      '• Saqlashda JSON.stringify(), o‘qishda esa try/catch ichida JSON.parse() ishlating.';
-    codeSample =
-      'try {\n' +
-      '  const data = JSON.parse(localStorage.getItem("items") || "[]");\n' +
-      '  console.log(data);\n' +
-      '} catch (err) {\n' +
-      '  console.error("JSON xatosi:", err);\n' +
-      '}';
-  } else if (text.includes('flex') || text.includes('grid') || text.includes('box-sizing') || text.includes('css')) {
-    explanation =
-      '• Flexbox bir o‘q bo‘ylab tekislash va markazlashtirish uchun qulay.\n' +
-      '• CSS Grid ikki o‘lchovli (satr + ustun) joylashuv uchun ishlatiladi.\n' +
-      '• box-sizing: border-box padding va border ni umumiy o‘lcham ichida ushlab turadi.';
-    codeSample =
-      '*, *::before, *::after { box-sizing: border-box; }\n' +
-      '.box { display: flex; justify-content: center; align-items: center; min-height: 180px; }';
-  } else if (text.includes('html') || text.includes('forma') || text.includes('form') || text.includes('label')) {
-    explanation =
-      '• Semantik teglardan (header, nav, main, section, footer) to‘g‘ri foydalaning.\n' +
-      '• Har bir input uchun <label for="..."> yozing va ro‘yxatlarni <ul><li><a> ko‘rinishida tuzing.';
-    codeSample =
-      '<form>\n' +
-      '  <label for="foydalanuvchi">Ism</label>\n' +
-      '  <input id="foydalanuvchi" type="text" required />\n' +
-      '  <button type="submit">Yuborish</button>\n' +
-      '</form>';
-  } else if (text.includes('fetch') || text.includes('async') || text.includes('await')) {
-    explanation =
-      '• So‘rovni async / await bilan yuboring, if (!res.ok) orqali HTTP holatini tekshiring va try / catch bilan xatolarni ushlang.';
-    codeSample =
-      'async function yukla(url) {\n' +
-      '  try {\n' +
-      '    const res = await fetch(url);\n' +
-      '    if (!res.ok) throw new Error("Status: " + res.status);\n' +
-      '    return await res.json();\n' +
-      '  } catch (e) {\n' +
-      '    return { xato: e.message };\n' +
-      '  }\n' +
-      '}';
-  } else {
-    const topicLabel = cleanQ || 'Tanlangan mavzu';
-    explanation =
-      '• "' + topicLabel + '" bo‘yicha javob:\n' +
-      '  Bu mavzuni yaxshi tushunish uchun asosiy tushuncha, amaliy ishlatilish joyi va kichik misolni birga ko‘rib chiqamiz.\n' +
-      '• Agar buni kod (HTML / CSS / JavaScript / React) misolida ko‘rmoqchi bo‘lsangiz, quyidagi misolni o‘zgartirib sinab ko‘ring yoki savolni yana aniqlashtirib yozing.';
-    codeSample =
-      'const mavzu = ' + JSON.stringify(topicLabel) + ';\n' +
-      'function javobBer(savol) {\n' +
-      '  return "Savol qabul qilindi: " + savol;\n' +
-      '}\n' +
-      'console.log(javobBer(mavzu));';
-  }
-
-  const output = [];
-  if (cleanQ) output.push('❓ SAVOL: ' + cleanQ);
-  output.push('\n📘 JAVOB:\n' + explanation);
-  if (codeSample) output.push('\n💻 MISOL:\n' + codeSample);
-  if (cleanCtx && cleanCtx !== 'Amaliy Markaz bo‘limi konteksti' && cleanCtx !== 'Kontekst tafsilotlari') {
-    output.push('\n📎 KONTEKST:\n' + cleanCtx);
-  }
-  return output.join('\n');
+  return buildSmartFallbackReply(cleanQ, cleanCtx);
 }
 
 export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
@@ -373,13 +329,29 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
   const [mockIndex, setMockIndex] = useState(0);
   const [mockDraft, setMockDraft] = useState('');
   const [showMockKey, setShowMockKey] = useState(false);
+  const runInlineAiQuery = async (questionText: string, contextText: string) => {
+    const qVal = (questionText || '').trim();
+    setInlineHandbookAi({
+      open: true,
+      title: 'Ustoz AI (Amaliy Markaz ichida)',
+      question: qVal,
+      context: contextText,
+      reply: 'Javob tayyorlanmoqda...',
+    });
+    const answer = await fetchLiveAiAnswer(qVal, contextText);
+    setInlineHandbookAi((prev) => ({
+      ...prev,
+      reply: answer,
+    }));
+  };
+
   const openHandbookAi = (questionText: string, contextText: string) => {
     setInlineHandbookAi({
       open: true,
       title: 'Ustoz AI (Amaliy Markaz ichida)',
       question: questionText,
       context: contextText,
-      reply: buildHandbookAiReply(questionText, contextText),
+      reply: 'Javob tayyorlanmoqda...', 
     });
   };
 
@@ -795,7 +767,7 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
                 <div className="flex justify-end">
                   <button
                     type="button"
-                    onClick={() => openHandbookAi('', '')}
+                    onClick={() => void runInlineAiQuery('', '')}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
@@ -851,7 +823,7 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
                 <div className="flex justify-end">
                   <button
                     type="button"
-                    onClick={() => openHandbookAi('', '')}
+                    onClick={() => void runInlineAiQuery('', '')}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
@@ -889,7 +861,7 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
                     {true && (
                       <button
                         type="button"
-                        onClick={() => openHandbookAi('', '')}
+                        onClick={() => void runInlineAiQuery('', '')}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
                       >
                         <Sparkles className="w-3.5 h-3.5" />
@@ -1068,7 +1040,7 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
                   <div className="flex justify-end">
                     <button
                       type="button"
-                      onClick={() => openHandbookAi('', '')}
+                      onClick={() => void runInlineAiQuery('', '')}
                       className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
@@ -1137,7 +1109,7 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
                     <div className="flex justify-end">
                       <button
                         type="button"
-                        onClick={() => openHandbookAi('', '')}
+                        onClick={() => void runInlineAiQuery('', '')}
                         className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
                       >
                         <Sparkles className="w-3.5 h-3.5" />
@@ -1192,7 +1164,7 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
                 <div className="flex justify-end">
                   <button
                     type="button"
-                    onClick={() => openHandbookAi('', '')}
+                    onClick={() => void runInlineAiQuery('', '')}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
@@ -1241,7 +1213,7 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
               <div className="flex justify-end pt-1">
                 <button
                   type="button"
-                  onClick={() => openHandbookAi('', '')}
+                  onClick={() => void runInlineAiQuery('', '')}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
@@ -1308,7 +1280,7 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
             {true && (
               <button
                 type="button"
-                onClick={() => openHandbookAi('', '')}
+                onClick={() => void runInlineAiQuery('', '')}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
@@ -1372,7 +1344,7 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
                     setInlineHandbookAi((prev) => ({
                       ...prev,
                       question: preset,
-                      reply: buildHandbookAiReply(preset, prev.context),
+                      reply: 'Javob tayyorlanmoqda...', 
                     }))
                   }
                   className="px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-[11px] font-medium text-indigo-200 cursor-pointer"
@@ -1392,7 +1364,7 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
                     e.preventDefault();
                     setInlineHandbookAi((prev) => ({
                       ...prev,
-                      reply: buildHandbookAiReply(prev.question, prev.context),
+                      reply: 'Javob tayyorlanmoqda...', 
                     }));
                   }
                 }}
@@ -1404,7 +1376,7 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
                 onClick={() =>
                   setInlineHandbookAi((prev) => ({
                     ...prev,
-                    reply: buildHandbookAiReply(prev.question, prev.context),
+                    reply: 'Javob tayyorlanmoqda...', 
                   }))
                 }
                 className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-95 text-white text-xs font-bold cursor-pointer shrink-0"
