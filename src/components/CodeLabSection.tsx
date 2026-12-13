@@ -12,11 +12,13 @@ import {
 } from 'lucide-react';
 import { CODE_CHALLENGES } from '../data/challenges';
 import { UI_STRINGS } from '../data/translations';
+import { Sparkles } from 'lucide-react';
 import { Language } from '../types/learning';
 
 export type DeviceMode = 'mobile' | 'tablet' | 'desktop';
 
 interface CodeLabSectionProps {
+  onAskAi?: (query: string, context: string) => void;
   lang: Language;
   solvedLabs: string[];
   onSolveLab: (labId: string) => void;
@@ -27,6 +29,7 @@ interface CodeLabSectionProps {
 type EditorTab = 'js' | 'html' | 'css';
 
 export function CodeLabSection({
+  onAskAi,
   lang,
   solvedLabs,
   onSolveLab,
@@ -434,6 +437,18 @@ ${html}
           </div>
         </div>
       </div>
+            {onAskAi && (
+          <div className="pt-2 flex justify-end">
+            <button
+              type="button"
+              onClick={() => onAskAi('Kod laboratoriyasidagi vazifa yoki xato boyicha yordam bering', activeChallenge.title[lang] + '\n\n' + jsCode)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-semibold shadow-sm cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Ustoz AI dan so'rash</span>
+            </button>
+          </div>
+        )}
     </section>
   );
 }

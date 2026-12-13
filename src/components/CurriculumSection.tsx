@@ -7,6 +7,7 @@ import { CurriculumUpdateDoc } from '../lib/firebase';
 import { Language, TrackId } from '../types/learning';
 
 interface CurriculumSectionProps {
+  onAskAi?: (query: string, context: string) => void;
   lang: Language;
   completedLessons: string[];
   onToggleMastered: (lessonId: string) => void;
@@ -14,6 +15,7 @@ interface CurriculumSectionProps {
 }
 
 export function CurriculumSection({
+  onAskAi,
   lang,
   completedLessons,
   onToggleMastered,
@@ -530,6 +532,18 @@ export function CurriculumSection({
           })}
         </div>
       </div>
+            {onAskAi && (
+          <div className="pt-2 flex justify-end">
+            <button
+              type="button"
+              onClick={() => onAskAi('Shu dars mavzusini sodda tushuntirib bering', 'Dars mavzusi va kodi boyicha yordam kerak')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-semibold shadow-sm cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Ustoz AI dan so'rash</span>
+            </button>
+          </div>
+        )}
     </section>
   );
 }

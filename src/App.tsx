@@ -241,6 +241,7 @@ function FrontendCoreApp() {
   const [profile, setProfile] = useState<UserProfileDoc | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [aiLaunch, setAiLaunch] = useState<{ query: string; context: string } | null>(null);
   const [emailAuthOpen, setEmailAuthOpen] = useState(false);
   const [emailAuthMode, setEmailAuthMode] = useState<'login' | 'register'>('login');
   const [authFullName, setAuthFullName] = useState('');
@@ -404,6 +405,12 @@ function FrontendCoreApp() {
     } finally {
       setAuthBusy(false);
     }
+  };
+
+  const handleOpenUstozAi = (query: string, context: string) => {
+    setAiLaunch({ query, context });
+    setActiveSection('search');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSignOut = async () => {
@@ -922,15 +929,17 @@ function FrontendCoreApp() {
         <div className="pt-2">
           {activeSection === 'curriculum' && (
             <CurriculumSection
+              onAskAi={handleOpenUstozAi}
               lang={lang}
               completedLessons={completedLessons}
               onToggleMastered={handleToggleMastered}
               updates={curriculumUpdates}
             />
           )}
-          {activeSection === 'simulations' && <SimulationsSection lang={lang} />}
+          {activeSection === 'simulations' && <SimulationsSection lang={lang} onAskAi={handleOpenUstozAi} />}
           {activeSection === 'codelab' && (
             <CodeLabSection
+              onAskAi={handleOpenUstozAi}
               lang={lang}
               solvedLabs={solvedLabs}
               onSolveLab={handleSolveLab}
@@ -940,6 +949,7 @@ function FrontendCoreApp() {
           )}
           {activeSection === 'trainer' && (
             <MasteryTrainerSection
+              onAskAi={handleOpenUstozAi}
               lang={lang}
               examAnswers={examAnswers}
               onSelectAnswer={handleSelectExamAnswer}
@@ -955,6 +965,8 @@ function FrontendCoreApp() {
             <AiSearchSection
               lang={lang}
               onOpenCurriculum={() => setActiveSection('curriculum')}
+              initialQuery={aiLaunch?.query}
+              initialContext={aiLaunch?.context}
             />
           )}
           {activeSection === 'admin' && (
@@ -1071,6 +1083,21 @@ function FrontendCoreApp() {
           </div>
         )}
       </main>
+
+      {activeSection !== 'search' && (
+        <button
+          type="button"
+          onClick={() =>
+            handleOpenUstozAi(
+              'Menga bu bolimda yordam bering',
+              'Bolim: ' + activeSection
+            )
+          }
+          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs sm:text-sm font-bold shadow-xl cursor-pointer"
+        >
+          <span>Ustoz AI</span>
+        </button>
+      )}
 
       <footer className="relative z-10 border-t border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-[#06070e]/90 backdrop-blur-md py-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">

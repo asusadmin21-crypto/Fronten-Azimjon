@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Play, Pause, SkipForward, RotateCcw } from 'lucide-react';
 import { UI_STRINGS } from '../data/translations';
+import { Sparkles } from 'lucide-react';
 import { Language } from '../types/learning';
 
 interface SimulationsSectionProps {
+  onAskAi?: (query: string, context: string) => void;
   lang: Language;
 }
 
@@ -969,6 +971,18 @@ export function SimulationsSection({ lang }: SimulationsSectionProps) {
           </div>
         </div>
       )}
+            {onAskAi && (
+          <div className="pt-2 flex justify-end">
+            <button
+              type="button"
+              onClick={() => onAskAi('Ushbu simulyatsiya qanday ishlayotganini tushuntirib bering', 'Simulyatsiya (DOM / Event Loop / React Fiber) boyicha tushuntirish kerak')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-semibold shadow-sm cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Ustoz AI dan so'rash</span>
+            </button>
+          </div>
+        )}
     </section>
   );
 }

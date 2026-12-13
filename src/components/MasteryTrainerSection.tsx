@@ -4,9 +4,11 @@ import { EXAM_QUESTIONS } from '../data/challenges';
 import { TRACKS } from '../data/curriculum';
 import { UI_STRINGS } from '../data/translations';
 import { exportLearnerReport, ReportFormat } from '../lib/exportBundle';
+import { Sparkles } from 'lucide-react';
 import { Language, TrackId } from '../types/learning';
 
 interface MasteryTrainerSectionProps {
+  onAskAi?: (query: string, context: string) => void;
   lang: Language;
   examAnswers: Record<string, number>;
   onSelectAnswer: (questionId: string, optionIdx: number) => void;
@@ -19,6 +21,7 @@ interface MasteryTrainerSectionProps {
 }
 
 export function MasteryTrainerSection({
+  onAskAi,
   lang,
   examAnswers,
   onSelectAnswer,
@@ -287,6 +290,18 @@ export function MasteryTrainerSection({
           );
         })}
       </div>
+            {onAskAi && (
+          <div className="pt-2 flex justify-end">
+            <button
+              type="button"
+              onClick={() => onAskAi('Test savollaridagi qiyin joylarni tushuntirib bering', 'Imtihon va test savollari boyicha tushuntirish kerak')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-semibold shadow-sm cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Ustoz AI dan so'rash</span>
+            </button>
+          </div>
+        )}
     </section>
   );
 }

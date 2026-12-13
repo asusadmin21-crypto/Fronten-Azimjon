@@ -26,14 +26,31 @@ async function startServer() {
 
   app.post('/api/ai-search', async (req: Request, res: Response) => {
     try {
-      const body = req.body as { query?: unknown; lang?: unknown };
+      const body = req.body as {
+        query?: unknown;
+        context?: unknown;
+        history?: unknown;
+        lang?: unknown;
+      };
       const rawQuery = typeof body?.query === 'string' ? body.query.trim() : '';
+      const context = typeof body?.context === 'string' ? body.context.trim() : '';
       const lang: 'uz' | 'ru' | 'en' =
         body?.lang === 'ru' || body?.lang === 'en' ? body.lang : 'uz';
+      const historyList = Array.isArray(body?.history)
+        ? body.history
+            .filter(
+              (m): m is { role: 'user' | 'assistant'; text: string } =>
+                Boolean(m) &&
+                (m.role === 'user' || m.role === 'assistant') &&
+                typeof m.text === 'string' &&
+                m.text.trim().length > 0
+            )
+            .slice(-6)
+        : [];
 
-      if (!rawQuery || rawQuery.length > 500) {
+      if (!rawQuery || rawQuery.length > 2500) {
         res.status(400).json({
-          error: 'Savol matni 1 tadan 500 tagacha belgi bo‘lishi kerak.',
+          error: "Savol matni 1 tadan 2500 tagacha belgi bo'lishi kerak.",
         });
         return;
       }
@@ -45,11 +62,17 @@ async function startServer() {
         return;
       }
 
+      const historyText =
+        historyList.length > 0
+          ? `\nOldingi suhbat:\n${historyList.map((h) => `${h.role === 'user' ? "O'quvchi" : 'Ustoz AI'}: ${h.text}`).join('\n')}`
+          : '';
+      const contextText = context ? `\nJoriy bo'lim / mavzu / kod konteksti:\n${context}` : '';
+
       const response = await ai.models.generateContent({
         model: 'gemini-3.5-flash-lite',
-        contents: rawQuery,
+        contents: `${rawQuery}${contextText}${historyText}`,
         config: {
-          systemInstruction: `You are a helpful, universal AI assistant. Answer ANY question on ANY topic clearly, accurately, and politely (programming, science, history, math, daily life, language, business, or any other subject). ${LANG_INSTRUCTIONS[lang]} Return JSON with: 1) title: short clear title of the topic, 2) summary: clear, direct explanation answering the question, 3) practicalPoints: 2 to 4 useful key facts, rules, or tips, 4) codeExample: if the question involves programming, math formula, or a structured example, provide a clean example; otherwise return an empty string "".`,
+          systemInstruction: `You are "Ustoz AI", a patient, practical mentor and universal tutor. Help the learner solve any problem, error, code bug, lesson question, test question, or concept clearly and step by step. ${LANG_INSTRUCTIONS[lang]} Return JSON with: 1) title: short clear title of the answer, 2) summary: clear, direct explanation solving the learner's question or issue, 3) practicalPoints: 2 to 4 useful key facts, steps, or tips, 4) codeExample: if relevant to code, math, or a structured example, provide clean code/example; otherwise return "".`,
           responseMimeType: 'application/json',
           responseSchema: {
             type: Type.OBJECT,
@@ -69,13 +92,13 @@ async function startServer() {
 
       const rawText = (response.text ?? '').trim();
       if (!rawText) {
-        res.status(502).json({ error: 'AI xizmatidan bo‘sh javob keldi.' });
+        res.status(502).json({ error: "AI xizmatidan bo'sh javob keldi." });
         return;
       }
 
       res.json(JSON.parse(rawText));
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'AI so‘rovida xatolik yuz berdi.';
+      const message = err instanceof Error ? err.message : "AI so'rovida xatolik yuz berdi.";
       console.error('AI search error:', err);
       res.status(500).json({ error: message });
     }
