@@ -499,6 +499,7 @@ function FrontendCoreApp() {
     { id: 'codelab', label: t.nav.codelab, Icon: Code2 },
     { id: 'trainer', label: t.nav.trainer, Icon: Trophy },
     { id: 'search', label: t.nav.search, Icon: Bot },
+    { id: 'handbook', label: 'Amaliy Markaz', Icon: FolderCode },
     ...(isAdmin ? [{ id: 'admin' as const, label: t.nav.admin, Icon: ShieldCheck }] : []),
   ];
 

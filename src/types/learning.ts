@@ -5,7 +5,7 @@ export type LocalizedText = Record<Language, string>;
 export type TrackId = 'html' | 'css' | 'javascript' | 'dom' | 'react' | 'backend';
 
 export type AppSection =
-  | 'curriculum'
+  | 'curriculum' | 'handbook'
   | 'simulations'
   | 'codelab'
   | 'trainer'
