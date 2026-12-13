@@ -153,23 +153,12 @@ function isInAppBrowser(): boolean {
   return /Telegram|Instagram|FBAN|FBAV|WhatsApp/i.test(ua);
 }
 
-function isIosDevice(): boolean {
-  return (
-    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-  );
-}
 
 export async function signInWithGmail(): Promise<User | null> {
   if (isInAppBrowser()) {
     throw new Error(
       "Telegram yoki Instagram ichida Gmail bilan kirib bo'lmaydi. Sahifani Safari brauzerida oching."
     );
-  }
-
-  if (isIosDevice()) {
-    await signInWithRedirect(auth, googleProvider);
-    return null;
   }
 
   try {
