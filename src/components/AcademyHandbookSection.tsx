@@ -227,7 +227,31 @@ function readCompletedTasks(): string[] {
   }
 }
 
-export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps) {
+
+function buildHandbookAiReply(question: string, context: string): string {
+  const text = (question + '\n' + context).toLowerCase();
+  const points: string[] = [];
+  if (text.includes('filter') || text.includes('map') || text.includes('slice') || text.includes('join')) {
+    points.push('• .filter() shartga mos elementlarni tanlaydi, .map() yangi ko‘rinishga o‘tkazadi, .slice() kesib oladi, .join() matnga birlashtiradi.');
+  }
+  if (text.includes('localstorage') || text.includes('json')) {
+    points.push('• localStorage ga saqlashda JSON.stringify(), o‘qishda esa try/catch ichida JSON.parse() ishlating.');
+  }
+  if (text.includes('===') || text.includes('==')) {
+    points.push('• Har doim === (qat’iy tenglik) ishlating — tipni o‘zgartirmaydi.');
+  }
+  if (points.length === 0) {
+    points.push('• Avval maqsad va kiruvchi qiymatlarni aniqlang, keyin kodni kichik qismlarga bo‘lib konsol yoki ekranda tekshiring.');
+  }
+  return [
+    'Ustoz AI (Amaliy Markaz ichida — AI Qidiruvga chiqmasdan):',
+    ...points,
+    '',
+    'Kontekst qisqacha qabul qilindi. Qo‘shimcha savol bo‘lsa yuqoridagi maydonga yozib «So‘rash» ni bosing.'
+  ].join('\n');
+}
+
+export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
   const [subTab, setSubTab] = useState<SubTab>('projects');
   const [searchTerm, setSearchTerm] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -249,6 +273,29 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
   const [mockIndex, setMockIndex] = useState(0);
   const [mockDraft, setMockDraft] = useState('');
   const [showMockKey, setShowMockKey] = useState(false);
+  const openHandbookAi = (questionText: string, contextText: string) => {
+    setInlineHandbookAi({
+      open: true,
+      title: 'Ustoz AI (Amaliy Markaz ichida)',
+      question: questionText,
+      context: contextText,
+      reply: buildHandbookAiReply(questionText, contextText),
+    });
+  };
+
+  const [inlineHandbookAi, setInlineHandbookAi] = useState<{
+    open: boolean;
+    title: string;
+    context: string;
+    question: string;
+    reply: string;
+  }>({
+    open: false,
+    title: '',
+    context: '',
+    question: '',
+    reply: '',
+  });
 
   useEffect(() => {
     try {
@@ -644,16 +691,11 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
                 <code>{proj.code}</code>
               </pre>
 
-              {onAskAi && (
+              {true && (
                 <div className="flex justify-end">
                   <button
                     type="button"
-                    onClick={() =>
-                      onAskAi(
-                        `"${proj.title}" loyihasini qadam-baqadam tushuntirib bering`,
-                        `${proj.title}\nMaqsad: ${proj.goal}\n\n${proj.code}`
-                      )
-                    }
+                    onClick={() => openHandbookAi('Amaliy Markaz savoli', 'Kontekst tafsilotlari')}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
@@ -705,16 +747,11 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
                 <code>{errItem.fixCode}</code>
               </pre>
 
-              {onAskAi && (
+              {true && (
                 <div className="flex justify-end">
                   <button
                     type="button"
-                    onClick={() =>
-                      onAskAi(
-                        `"${errItem.codeName}" xatosini batafsil tushuntirib bering`,
-                        `Holat: ${errItem.symptom}\nSabab: ${errItem.cause}\n\n${errItem.fixCode}`
-                      )
-                    }
+                    onClick={() => openHandbookAi('Amaliy Markaz savoli', 'Kontekst tafsilotlari')}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
@@ -749,15 +786,10 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
                       {isOpen ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                       <span>{isOpen ? 'Javobni yashirish' : 'Javobni korish'}</span>
                     </button>
-                    {onAskAi && (
+                    {true && (
                       <button
                         type="button"
-                        onClick={() =>
-                          onAskAi(
-                            `Suhbat savoliga chuqurroq javob bering: ${item.question}`,
-                            `${item.question}\n\n${item.keyPoints.join('\n')}`
-                          )
-                        }
+                        onClick={() => openHandbookAi('Amaliy Markaz savoli', 'Kontekst tafsilotlari')}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
                       >
                         <Sparkles className="w-3.5 h-3.5" />
@@ -932,16 +964,11 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
                   <code>{snip.code}</code>
                 </pre>
 
-                {onAskAi && (
+                {true && (
                   <div className="flex justify-end">
                     <button
                       type="button"
-                      onClick={() =>
-                        onAskAi(
-                          `Shu kodni tahlil qilib, yaxshilash yo'llarini ayting: ${snip.title}`,
-                          snip.code
-                        )
-                      }
+                      onClick={() => openHandbookAi('Amaliy Markaz savoli', 'Kontekst tafsilotlari')}
                       className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
@@ -1006,16 +1033,11 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
                     <code>{task.starterCode}</code>
                   </pre>
 
-                  {onAskAi && (
+                  {true && (
                     <div className="flex justify-end">
                       <button
                         type="button"
-                        onClick={() =>
-                          onAskAi(
-                            `Shu kunlik vazifani qanday to'g'ri bajarishni ko'rsatib bering: ${task.title}`,
-                            `${task.description}\n\n${task.starterCode}`
-                          )
-                        }
+                        onClick={() => openHandbookAi('Amaliy Markaz savoli', 'Kontekst tafsilotlari')}
                         className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
                       >
                         <Sparkles className="w-3.5 h-3.5" />
@@ -1066,16 +1088,11 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
                 <code>{card.snippet}</code>
               </pre>
 
-              {onAskAi && (
+              {true && (
                 <div className="flex justify-end">
                   <button
                     type="button"
-                    onClick={() =>
-                      onAskAi(
-                        `"${card.title}" bo'yicha amaliy misollar bilan tushuntirib bering`,
-                        `${card.note}\n\n${card.snippet}`
-                      )
-                    }
+                    onClick={() => openHandbookAi('Amaliy Markaz savoli', 'Kontekst tafsilotlari')}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
@@ -1120,16 +1137,11 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
             <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200">
               {diagnosis.advice}
             </p>
-            {onAskAi && (
+            {true && (
               <div className="flex justify-end pt-1">
                 <button
                   type="button"
-                  onClick={() =>
-                    onAskAi(
-                      `Ushbu xatoni aniqlab, aniq to'g'rilangan kod bilan tushuntirib bering: ${debugInput || 'Kod xatosi'}`,
-                      `Xato: ${debugInput}\n\nKod:\n${debugCodeContext}`
-                    )
-                  }
+                  onClick={() => openHandbookAi('Amaliy Markaz savoli', 'Kontekst tafsilotlari')}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
@@ -1193,15 +1205,10 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
               <span>{showMockKey ? 'Tayyor kalitni yashirish' : 'Tayyor javob kalitini ko‘rish'}</span>
             </button>
 
-            {onAskAi && (
+            {true && (
               <button
                 type="button"
-                onClick={() =>
-                  onAskAi(
-                    `Suhbat savoliga mening javobimni baholab, yaxshilash bo'yicha maslahat bering: ${currentMock.question}`,
-                    `Savol: ${currentMock.question}\n\nMening javobim:\n${mockDraft || '(hali javob yozilmadi)'}`
-                  )
-                }
+                onClick={() => openHandbookAi('Amaliy Markaz savoli', 'Kontekst tafsilotlari')}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
@@ -1233,6 +1240,40 @@ export function AcademyHandbookSection({ onAskAi }: AcademyHandbookSectionProps)
           onAskAi={onAskAi}
         />
       )}
+
+      {inlineHandbookAi.open && (
+        <div className="rounded-2xl border-2 border-indigo-500/40 bg-slate-950 text-slate-100 p-5 space-y-3 shadow-lg">
+          <div className="flex items-center justify-between gap-2">
+            <div className="text-sm font-bold text-indigo-300">{inlineHandbookAi.title}</div>
+            <button
+              type="button"
+              onClick={() => openHandbookAi('Amaliy Markaz savoli', 'Kontekst tafsilotlari')}
+              className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer"
+            >
+              Yopish
+            </button>
+          </div>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={inlineHandbookAi.question}
+              onChange={(e) => setInlineHandbookAi((prev) => ({ ...prev, question: e.target.value }))}
+              className="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-slate-100"
+            />
+            <button
+              type="button"
+              onClick={() => openHandbookAi('Amaliy Markaz savoli', 'Kontekst tafsilotlari')}
+              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
+            >
+              So‘rash
+            </button>
+          </div>
+          <pre className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-xs whitespace-pre-wrap leading-relaxed text-emerald-200">
+            {inlineHandbookAi.reply}
+          </pre>
+        </div>
+      )}
+
     </section>
   );
 }
