@@ -229,70 +229,148 @@ function readCompletedTasks(): string[] {
 
 
 function buildHandbookAiReply(question: string, context: string): string {
-  const qLower = question.toLowerCase();
-  const cLower = context.toLowerCase();
-  const combined = qLower + '\n' + cLower;
-  const sections: string[] = [];
+  const cleanQ = (question || '').trim();
+  const cleanCtx = (context || '').trim();
+  const qLower = cleanQ.toLowerCase();
+  const cLower = cleanCtx.toLowerCase();
+  const text = qLower + '\n' + cLower;
 
-  sections.push('📌 SAVOL: ' + question);
+  if (!cleanQ && !cleanCtx) {
+    return 'Savolingizni yuqoridagi maydonga yozing yoki tezkor tugmalardan birini bosing — masalan: "filter va map farqi", "localStorage JSON.parse", "flex markazlashtirish" yoki "=== vs ==".';
+  }
 
-  if (combined.includes('push') || combined.includes('pop') || combined.includes('unshift') || combined.includes('shift')) {
-    sections.push(
-      '\n💡 TUSHUNTIRISH (Massiv bosh/oxiri metodlari):\n' +
-      '• push(x) — massiv OXIRIGA element qo‘shadi va yangi uzunlikni qaytaradi.\n' +
-      '• pop() — massiv OXIRIDAGI elementni olib tashlaydi.\n' +
-      '• unshift(x) — massiv BOSHIGA element qo‘shadi (indekslar siljiydi).\n' +
-      '• shift() — massiv BOSHIDAGI elementni olib tashlaydi.\n' +
-      '⚠️ Eslatma: Bu 4 ta metod asl massivni o‘zgartiradi (mutate qiladi).'
-    );
-  } else if (combined.includes('filter') || combined.includes('map') || combined.includes('slice') || combined.includes('join')) {
-    sections.push(
-      '\n💡 TUSHUNTIRISH (Massivni qayta ishlash metodlari):\n' +
-      '• filter(fn) — shartga mos (true) elementlardan YANGI massiv tuzadi.\n' +
-      '• map(fn) — har bir elementni o‘zgartirib, xuddi shu uzunlikdagi YANGI massiv qaytaradi.\n' +
-      '• slice(start, end) — asl massivni buzmasdan ko‘rsatilgan oraliqni kesib oladi.\n' +
-      '• join(sep) — massiv elementlarini bitta matnga (string) birlashtiradi.'
-    );
-  } else if (combined.includes('===') || combined.includes('==')) {
-    sections.push(
-      '\n💡 TUSHUNTIRISH (=== va == farqi):\n' +
-      '• === (qat’iy tenglik) — ham qiymatni, ham ma’lumot turini (typeof) tekshiradi: "7" === 7 -> false.\n' +
-      '• == (bo‘sh tenglik) — turlarni avtomatik o‘zgartirib solishtiradi: "7" == 7 -> true (kutilmagan xatolarga olib keladi).\n' +
-      '✅ Qoida: Har doim === ishlating!'
-    );
-  } else if (combined.includes('localstorage') || combined.includes('json')) {
-    sections.push(
-      '\n💡 TUSHUNTIRISH (localStorage va JSON):\n' +
+  let explanation = '';
+  let codeSample = '';
+
+  if (text.includes('push') || text.includes('pop') || text.includes('unshift') || text.includes('shift')) {
+    explanation =
+      '• push(qiymat) — massiv OXIRIGA yangi element qo‘shadi.\n' +
+      '• pop() — massiv OXIRIDAGI elementni o‘chirib, o‘sha elementni qaytaradi.\n' +
+      '• unshift(qiymat) — massiv BOSHIGA yangi element qo‘shadi.\n' +
+      '• shift() — massiv BOSHIDAGI elementni o‘chirib, o‘sha elementni qaytaradi.\n' +
+      '• Diqqat: bu 4 ta metod asl massivni o‘zgartiradi.';
+    codeSample =
+      'const mevalar = ["olma", "banan"];\n' +
+      'mevalar.push("anor");      // ["olma", "banan", "anor"]\n' +
+      'mevalar.unshift("uzum");   // ["uzum", "olma", "banan", "anor"]\n' +
+      'const oxirgi = mevalar.pop(); // "anor"\n' +
+      'const birinchi = mevalar.shift(); // "uzum"';
+  } else if (text.includes('filter') || text.includes('map') || text.includes('slice') || text.includes('join')) {
+    explanation =
+      '• filter(shart) — faqat shartga mos (true) elementlardan YANGI massiv qaytaradi.\n' +
+      '• map(funksiya) — har bir elementni o‘zgartirib, YANGI massiv qaytaradi.\n' +
+      '• slice(boshi, oxiri) — asl massivni o‘zgartirmasdan ko‘rsatilgan qismni kesib oladi.\n' +
+      '• join(ajratuvchi) — massiv elementlarini bitta matn (string) qilib birlashtiradi.';
+    codeSample =
+      'const sonlar = [10, 20, 30, 40];\n' +
+      'const katta = sonlar.filter(s => s > 15);     // [20, 30, 40]\n' +
+      'const ikkiBaravar = katta.map(s => s * 2);     // [40, 60, 80]\n' +
+      'const kesilgan = ikkiBaravar.slice(0, 2);      // [40, 60]\n' +
+      'const matn = kesilgan.join(" | ");             // "40 | 60"';
+  } else if (text.includes('===') || text.includes('==') || text.includes('tenglik')) {
+    explanation =
+      '• === (qat’iy tenglik): ham qiymatni, ham ma’lumot turini (typeof) solishtiradi. Masalan, "7" === 7 -> false.\n' +
+      '• == (noqat’iy tenglik): avval turlarni bir-biriga o‘tkazib ko‘radi. Masalan, "7" == 7 -> true.\n' +
+      '• Xavfsiz kod uchun doim === ishlating.';
+    codeSample =
+      'console.log("7" === 7); // false (string va number)\n' +
+      'console.log(7 === 7);   // true  (number va number)\n' +
+      'console.log("7" == 7);  // true  (avtomatik tip o‘zgarishi)';
+  } else if (text.includes('localstorage') || text.includes('json') || text.includes('unexpected token')) {
+    explanation =
       '• localStorage faqat matn (string) saqlaydi.\n' +
-      '• Saqlashda: localStorage.setItem("kalit", JSON.stringify(malumot))\n' +
-      '• O‘qishda: try { JSON.parse(raw) } catch { fallback } — noto‘g‘ri matn kelsa sahifa qulamasligi uchun.'
-    );
-  } else if (combined.includes('box-sizing') || combined.includes('border-box') || combined.includes('ul') || combined.includes('semantik')) {
-    sections.push(
-      '\n💡 TUSHUNTIRISH (Semantik HTML va CSS box-sizing):\n' +
-      '• Menyularni <ul><li><a href="...">...</a></li></ul> tartibida yozing (<a> ichiga <li> qo‘ymang).\n' +
-      '• box-sizing: border-box berilsa, padding va border elementning umumiy width/height o‘lchamini kattalashtirib yubormaydi.'
-    );
-  } else if (combined.includes('fetch') || combined.includes('async') || combined.includes('await')) {
-    sections.push(
-      '\n💡 TUSHUNTIRISH (Xavfsiz Fetch API):\n' +
-      '• Server 404 yoki 500 qaytarsa ham fetch() xato otmaydi — shuning uchun albatta if (!res.ok) tekshiring.\n' +
-      '• Javob JSON ekaniga ishonch hosil qilish va tarmoq uzilishini ushlash uchun try / catch ishlating.'
-    );
+      '• Saqlash: JSON.stringify(obyektYokiMassiv) orqali matnga aylantirib saqlang.\n' +
+      '• O‘qish: JSON.parse() har doim try { ... } catch { ... } ichida bo‘lsin — noto‘g‘ri matn yoki HTML kelsa dastur qulamasin.';
+    codeSample =
+      'function xavfsizOqish(kalit, standart) {\n' +
+      '  try {\n' +
+      '    const raw = localStorage.getItem(kalit);\n' +
+      '    return raw ? JSON.parse(raw) : standart;\n' +
+      '  } catch (e) {\n' +
+      '    console.warn("JSON parse xatosi:", e);\n' +
+      '    return standart;\n' +
+      '  }\n' +
+      '}';
+  } else if (text.includes('flex') || text.includes('grid') || text.includes('box-sizing') || text.includes('css')) {
+    explanation =
+      '• display: flex + justify-content: center + align-items: center elementni oson markazlashtiradi.\n' +
+      '• box-sizing: border-box padding va border o‘lchamlarini element kengligiga qo‘shib yubormaydi.\n' +
+      '• Grid esa ikki o‘lchovli (satr + ustun) moslashuvchan tartib uchun qulay.';
+    codeSample =
+      '*, *::before, *::after { box-sizing: border-box; }\n' +
+      '.markaz {\n' +
+      '  display: flex;\n' +
+      '  justify-content: center;\n' +
+      '  align-items: center;\n' +
+      '  min-height: 200px;\n' +
+      '}';
+  } else if (text.includes('html') || text.includes('forma') || text.includes('form') || text.includes('label') || text.includes('ul')) {
+    explanation =
+      '• Semantik teglardan foydalaning: header, nav, main, section, article, footer.\n' +
+      '• Har bir input uchun <label for="id"> yozing, menyu ro‘yxatini <ul><li><a> ko‘rinishida tuzing.';
+    codeSample =
+      '<form>\n' +
+      '  <label for="ismInput">Ismingiz</label>\n' +
+      '  <input id="ismInput" type="text" required />\n' +
+      '  <button type="submit">Saqlash</button>\n' +
+      '</form>';
+  } else if (text.includes('fetch') || text.includes('async') || text.includes('await') || text.includes('api')) {
+    explanation =
+      '• async / await yordamida so‘rov yuboring.\n' +
+      '• Javob muvaffaqiyatli ekanini if (!res.ok) bilan tekshiring, keyin res.json() ni o‘qing.\n' +
+      '• Tarmoq yoki server xatolarini try / catch bilan ushlang.';
+    codeSample =
+      'async function malumotOl(url) {\n' +
+      '  try {\n' +
+      '    const res = await fetch(url);\n' +
+      '    if (!res.ok) throw new Error("HTTP xato: " + res.status);\n' +
+      '    return await res.json();\n' +
+      '  } catch (err) {\n' +
+      '    console.error("So‘rov xatosi:", err);\n' +
+      '    return null;\n' +
+      '  }\n' +
+      '}';
+  } else if (text.includes('dom') || text.includes('click') || text.includes('hodisa') || text.includes('event')) {
+    explanation =
+      '• Elementni document.querySelector() yoki document.getElementById() bilan oling.\n' +
+      '• addEventListener("click", ...) orqali hodisaga javob bering va kerakli element matni yoki klassini yangilang.';
+    codeSample =
+      'const tugma = document.querySelector("#tugma");\n' +
+      'const natija = document.querySelector("#natija");\n' +
+      'tugma?.addEventListener("click", () => {\n' +
+      '  if (natija) natija.textContent = "Tugma bosildi!";\n' +
+      '});';
+  } else if (text.includes('react') || text.includes('usestate') || text.includes('useeffect')) {
+    explanation =
+      '• Holatni (state) to‘g‘ridan-to‘g‘ri o‘zgartirmasdan, setState((prev) => ...) orqali yangilang.\n' +
+      '• useEffect ichida yon ta’sirlarni (masalan, localStorage yoki fetch) bog‘liqlik massivi [] bilan boshqaring.';
+    codeSample =
+      'const [hisob, setHisob] = useState(0);\n' +
+      '<button type="button" onClick={() => setHisob((prev) => prev + 1)}>\n' +
+      '  +1 ({hisob})\n' +
+      '</button>';
   } else {
-    sections.push(
-      '\n💡 AMALIY TAHLIL:\n' +
-      '1. Kiruvchi ma’lumotlar (input, state yoki API javobi) kutilgan turda ekanini tekshiring.\n' +
-      '2. Kodni kichik bosqichlarga bo‘lib, har bir natijani console.log() yoki Jonli Sinov oynasida ko‘ring.\n' +
-      '3. Yuqoridagi tezkor tugmalardan birini bosib aniqroq misol yoki tekshiruv so‘rashingiz mumkin.'
-    );
+    const subject = cleanQ || cleanCtx.split('\n')[0] || 'Frontend savoli';
+    explanation =
+      '• "' + subject + '" bo‘yicha javob:\n' +
+      '1. Avval kiruvchi qiymatlar va maqsadni aniq belgilang (qanday ma’lumot keladi va qanday natija kutiladi).\n' +
+      '2. Kodni kichik qismlarga bo‘lib, har bir qadam natijasini console.log() yoki Jonli Sinov oynasida tekshiring.\n' +
+      '3. Agar aniq kod yoki xato matningiz bo‘lsa, shu yerga yozib «So‘rash» tugmasini bosing — o‘sha kod bo‘yicha aniq yo‘l ko‘rsataman.';
+    codeSample =
+      'function tekshir(qiymat) {\n' +
+      '  if (!qiymat) return "Qiymat kiritilmagan";\n' +
+      '  return "Qabul qilindi: " + String(qiymat).trim();\n' +
+      '}';
   }
 
-  if (context && context.trim().length > 0 && context !== 'Amaliy Markaz bo‘limi konteksti') {
-    sections.push('\n🧩 TANLANGAN KOD / KONTEKST:\n' + context.trim());
+  const parts = [];
+  if (cleanQ) parts.push('❓ SAVOL: ' + cleanQ);
+  parts.push('\n📘 JAVOB:\n' + explanation);
+  if (codeSample) parts.push('\n💻 KOD NAMUNASI:\n' + codeSample);
+  if (cleanCtx && cleanCtx !== 'Amaliy Markaz bo‘limi konteksti' && cleanCtx !== 'Kontekst tafsilotlari') {
+    parts.push('\n📎 BOG‘LIQ KOD / MA’LUMOT:\n' + cleanCtx);
   }
-
-  return sections.join('\n');
+  return parts.join('\n');
 }
 
 export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
@@ -739,7 +817,7 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
                 <div className="flex justify-end">
                   <button
                     type="button"
-                    onClick={() => openHandbookAi('Amaliy Markaz savoli', 'Kontekst tafsilotlari')}
+                    onClick={() => openHandbookAi('', '')}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
@@ -795,7 +873,7 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
                 <div className="flex justify-end">
                   <button
                     type="button"
-                    onClick={() => openHandbookAi('Amaliy Markaz savoli', 'Kontekst tafsilotlari')}
+                    onClick={() => openHandbookAi('', '')}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
@@ -833,7 +911,7 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
                     {true && (
                       <button
                         type="button"
-                        onClick={() => openHandbookAi('Amaliy Markaz savoli', 'Kontekst tafsilotlari')}
+                        onClick={() => openHandbookAi('', '')}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
                       >
                         <Sparkles className="w-3.5 h-3.5" />
@@ -1012,7 +1090,7 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
                   <div className="flex justify-end">
                     <button
                       type="button"
-                      onClick={() => openHandbookAi('Amaliy Markaz savoli', 'Kontekst tafsilotlari')}
+                      onClick={() => openHandbookAi('', '')}
                       className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
@@ -1081,7 +1159,7 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
                     <div className="flex justify-end">
                       <button
                         type="button"
-                        onClick={() => openHandbookAi('Amaliy Markaz savoli', 'Kontekst tafsilotlari')}
+                        onClick={() => openHandbookAi('', '')}
                         className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
                       >
                         <Sparkles className="w-3.5 h-3.5" />
@@ -1136,7 +1214,7 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
                 <div className="flex justify-end">
                   <button
                     type="button"
-                    onClick={() => openHandbookAi('Amaliy Markaz savoli', 'Kontekst tafsilotlari')}
+                    onClick={() => openHandbookAi('', '')}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
@@ -1185,7 +1263,7 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
               <div className="flex justify-end pt-1">
                 <button
                   type="button"
-                  onClick={() => openHandbookAi('Amaliy Markaz savoli', 'Kontekst tafsilotlari')}
+                  onClick={() => openHandbookAi('', '')}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
@@ -1252,7 +1330,7 @@ export function AcademyHandbookSection({}: AcademyHandbookSectionProps) {
             {true && (
               <button
                 type="button"
-                onClick={() => openHandbookAi('Amaliy Markaz savoli', 'Kontekst tafsilotlari')}
+                onClick={() => openHandbookAi('', '')}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
