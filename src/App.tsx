@@ -962,7 +962,11 @@ function FrontendCoreApp() {
               solvedLabs={solvedLabs}
             />
           )}
-          {activeSection === 'handbook' ? null : activeSection === 'search' && (
+          {activeSection === 'handbook' && (
+            <AcademyHandbookSection lang={lang} onAskAi={handleOpenUstozAi} />
+          )}
+
+          {activeSection === 'search' && (
             <AiSearchSection
               lang={lang}
               onOpenCurriculum={() => setActiveSection('curriculum')}
